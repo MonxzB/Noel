@@ -1,0 +1,224 @@
+@import '@fontsource/space-grotesk/400.css';
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/700.css';
+@import '@fontsource/be-vietnam-pro/300.css';
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/dancing-script/500.css';
+@import '@fontsource/dancing-script/700.css';
+@import 'lenis/dist/lenis.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --night: #050816;
+  --noel: #ff4d6d;
+  --gold: #ffd166;
+  --emerald: #2dd4a7;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+@layer base {
+  html,
+  body {
+    background: var(--night);
+    color: #eef2ff;
+    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100%;
+  }
+  body {
+    @apply font-body antialiased;
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+  :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+    border-radius: 12px;
+  }
+  ::selection {
+    background: rgba(255, 77, 109, 0.4);
+  }
+}
+
+@layer components {
+  /* Glassmorphism card with 1px gradient border */
+  .glass {
+    position: relative;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    border-radius: 24px;
+    box-shadow:
+      0 10px 40px -10px rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 77, 109, 0.75),
+      rgba(255, 209, 102, 0.35) 35%,
+      rgba(255, 255, 255, 0.08) 55%,
+      rgba(45, 212, 167, 0.65)
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .glass-strong {
+    background: linear-gradient(160deg, rgba(20, 24, 54, 0.82), rgba(10, 12, 32, 0.7));
+  }
+
+  .text-gradient {
+    background: linear-gradient(100deg, #ffd166 0%, #ff8fab 45%, #ff4d6d 70%, #c4b5fd 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .btn-neon {
+    @apply relative inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 font-display text-base font-medium text-white transition-transform duration-200;
+    background: linear-gradient(110deg, #ff4d6d, #ff7a90 40%, #ffb36b 75%, #ffd166);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.18) inset,
+      0 8px 30px -6px rgba(255, 77, 109, 0.65),
+      0 0 40px -10px rgba(255, 209, 102, 0.6);
+  }
+  .btn-neon:hover {
+    transform: translateY(-1px) scale(1.02);
+  }
+  .btn-neon:active {
+    transform: scale(0.97);
+  }
+  .btn-neon:disabled {
+    @apply cursor-not-allowed opacity-70;
+    transform: none;
+  }
+
+  .btn-ghost {
+    @apply relative inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 font-display text-base font-medium text-white/90 transition-colors duration-200;
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16) inset;
+  }
+  .btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.11);
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-2 rounded-full px-3 py-1.5 font-display text-xs font-medium tracking-wide text-white/85;
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+  }
+
+  .section {
+    @apply relative mx-auto w-full max-w-5xl px-5 py-20 sm:px-8 sm:py-28;
+  }
+}
+
+@layer utilities {
+  .pt-safe {
+    padding-top: max(1rem, var(--safe-top));
+  }
+  .pb-safe {
+    padding-bottom: max(1rem, var(--safe-bottom));
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ---------- Aurora ---------- */
+.aurora-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.38;
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+@keyframes aurora-a {
+  0%, 100% { transform: translate3d(-10%, -5%, 0) scale(1) rotate(0deg); }
+  50% { transform: translate3d(12%, 8%, 0) scale(1.25) rotate(25deg); }
+}
+@keyframes aurora-b {
+  0%, 100% { transform: translate3d(10%, 0, 0) scale(1.1) rotate(0deg); }
+  50% { transform: translate3d(-14%, 10%, 0) scale(0.9) rotate(-30deg); }
+}
+@keyframes aurora-c {
+  0%, 100% { transform: translate3d(0, 10%, 0) scale(0.95); }
+  50% { transform: translate3d(8%, -12%, 0) scale(1.2); }
+}
+
+/* ---------- Sleigh ---------- */
+@keyframes sleigh-fly {
+  0% { transform: translate3d(-30vw, 40px, 0) rotate(-6deg); opacity: 0; }
+  8% { opacity: 1; }
+  50% { transform: translate3d(0, -10px, 0) rotate(-3deg); }
+  92% { opacity: 1; }
+  100% { transform: translate3d(30vw, -70px, 0) rotate(-8deg); opacity: 0; }
+}
+
+/* ---------- Shooting star ---------- */
+@keyframes shooting {
+  0% { transform: translate3d(0, 0, 0) rotate(-28deg); opacity: 0; }
+  10% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate3d(-70vw, 0, 0) rotate(-28deg); opacity: 0; }
+}
+
+/* ---------- Gift ---------- */
+@keyframes gift-float {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-10px) rotate(1.5deg); }
+}
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.95; transform: scale(1.08); }
+}
+
+/* ---------- Ornament hint ---------- */
+@keyframes ornament-ping {
+  0% { transform: scale(0.9); opacity: 0.75; }
+  80%, 100% { transform: scale(1.9); opacity: 0; }
+}
+
+/* ---------- Holo ---------- */
+@keyframes holo-sweep {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  60%, 100% { transform: translateX(220%) skewX(-18deg); }
+}
+
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+.reduce-motion .keep-anim,
+.reduce-motion .keep-anim * {
+  animation-duration: revert !important;
+}
