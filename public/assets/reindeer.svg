@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none">
+  <defs>
+    <linearGradient id="goldDeer" x1="20%" y1="10%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#fff5c0"/>
+      <stop offset="35%" stop-color="#ffd166"/>
+      <stop offset="70%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#a16207"/>
+    </linearGradient>
+    <linearGradient id="pineSprig" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#15803d"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+  </defs>
+  <!-- Pine sprig base -->
+  <path d="M12 162 C44 146, 98 144, 166 164 C132 174, 62 176, 12 162 Z" fill="url(#pineSprig)" opacity="0.9"/>
+  <circle cx="44" cy="158" r="4.5" fill="#f43f5e"/>
+  <circle cx="54" cy="162" r="3.8" fill="#e11d48"/>
+  <circle cx="128" cy="160" r="4.2" fill="#f43f5e"/>
+  <circle cx="137" cy="164" r="3.5" fill="#ffd166"/>
+  <!-- Graceful golden reindeer -->
+  <g fill="url(#goldDeer)">
+    <!-- Antlers -->
+    <path d="M108 42 C106 24, 118 14, 128 10 C123 18, 118 24, 116 32 C122 26, 130 24, 136 24 C128 30, 122 34, 116 42 Z"/>
+    <path d="M102 44 C94 28, 92 16, 96 8 C100 16, 102 22, 105 30 C110 20, 116 16, 122 14 C116 22, 112 30, 110 44 Z" opacity="0.88"/>
+    <!-- Head & neck & leaping body -->
+    <path d="M110 44 C116 44, 128 47, 134 52 C136 55, 132 59, 126 59 L114 60 C110 68, 108 78, 108 88 C94 94, 72 96, 54 96 C46 96, 40 90, 34 86 C38 96, 44 102, 50 106 L34 152 L42 154 L60 112 C72 114, 88 112, 100 108 L112 154 L120 152 L112 106 C118 100, 122 92, 120 82 L120 66 C122 58, 120 48, 110 44 Z"/>
+    <!-- Back/front secondary legs -->
+    <path d="M58 108 L48 156 L55 156 L68 112 Z" opacity="0.82"/>
+    <path d="M98 106 L128 142 L134 137 L108 100 Z" opacity="0.85"/>
+    <!-- Ear & tail -->
+    <path d="M103 44 C96 42, 92 46, 96 51 C100 52, 104 49, 106 46 Z"/>
+    <path d="M40 94 C31 92, 26 98, 32 102 C36 102, 40 99, 43 96 Z"/>
+  </g>
+  <!-- Festive red collar -->
+  <path d="M106 64 Q114 68 120 65" stroke="#e11d48" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="115" cy="70" r="3" fill="#fff5c0"/>
+</svg>

@@ -2,106 +2,95 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import Controls from './components/Controls'
 import Gate from './components/Gate'
-import Sky from './components/background/Sky'
-import SnowCanvas from './components/background/SnowCanvas'
 import SparkleLayer from './components/background/SparkleLayer'
-import Finale from './components/sections/Finale'
-import Hero from './components/sections/Hero'
-import InteractiveTree from './components/sections/InteractiveTree'
-import NftCard from './components/sections/NftCard'
-import Timeline from './components/sections/Timeline'
-import WishSky from './components/sections/WishSky'
-import { content } from './content'
+import Scene1Tree from './components/scenes/Scene1Tree'
+import Scene2Polaroid from './components/scenes/Scene2Polaroid'
+import Scene3Galaxy from './components/scenes/Scene3Galaxy'
 import { AppProvider, useApp } from './context/AppContext'
 import { startPointer } from './lib/pointer'
 import { destroyLenis, initLenis, lockScroll } from './lib/scroll'
-import { load, maybeReset, save } from './lib/storage'
+import { maybeReset } from './lib/storage'
 
 maybeReset()
 
+export type SceneId = 1 | 2 | 3
+
 function AppContent() {
   const { entered, reduceMotion } = useApp()
-  const totalWishes = Math.min(content.wishes.length, 8)
-  const [opened, setOpened] = useState<number[]>(() => {
-    const saved = load<number[]>('openedWishes', [])
-    return Array.isArray(saved) ? saved.filter((n) => Number.isInteger(n) && n >= 0 && n < totalWishes) : []
-  })
-  const [claimed, setClaimed] = useState<boolean>(() => load<boolean>('nftClaimed', false))
-
-  const allOpened = opened.length >= totalWishes
+  const [scene, setScene] = useState<SceneId>(1)
 
   useEffect(() => {
     startPointer()
   }, [])
 
-  // Smooth scroll with Lenis (disabled under reduce-motion)
+  // Only Scene 2 (Polaroid Wall) uses vertical scrolling + Lenis
   useEffect(() => {
-    if (reduceMotion) {
-      destroyLenis()
-      return
+    const scrollable = entered && scene === 2
+    lockScroll(!scrollable)
+    if (scrollable && !reduceMotion) {
+      window.scrollTo(0, 0)
+      initLenis()
+      return () => destroyLenis()
     }
-    initLenis()
-    return () => destroyLenis()
-  }, [reduceMotion])
-
-  // Prevent background scrolling while on the opening Gate
-  useEffect(() => {
-    lockScroll(!entered)
+    destroyLenis()
     return () => lockScroll(false)
-  }, [entered])
+  }, [entered, scene, reduceMotion])
 
-  const handleOpenWish = (i: number) => {
-    setOpened((prev) => {
-      if (prev.includes(i)) return prev
-      const next = [...prev, i]
-      save('openedWishes', next)
-      return next
-    })
+  const goTo = (next: SceneId) => {
+    window.scrollTo(0, 0)
+    setScene(next)
   }
 
-  const handleClaimNft = () => {
-    setClaimed(true)
-    save('nftClaimed', true)
-  }
+  const transition = reduceMotion
+    ? { duration: 0.18 }
+    : { duration: 0.6, ease: [0.4, 0, 0.2, 1] as const }
 
   return (
     <MotionConfig reducedMotion={reduceMotion ? 'always' : 'user'}>
-      <div className="relative min-h-[100dvh] w-full overflow-x-clip">
-        <Sky />
-        <SnowCanvas />
+      <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#5a0a2a]">
         <SparkleLayer />
 
         <AnimatePresence>{!entered && <Gate />}</AnimatePresence>
 
         {entered && <Controls />}
 
-        <main className="relative z-10 w-full" aria-hidden={!entered}>
-          <Hero />
-          <InteractiveTree opened={opened} onOpen={handleOpenWish} allOpened={allOpened} />
-
-          <AnimatePresence>
-            {allOpened ? (
+        <main className="relative z-10 min-h-[100dvh] w-full" aria-hidden={!entered}>
+          <AnimatePresence mode="wait">
+            {scene === 1 && (
               <motion.div
-                key="unlocked-sections"
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, ease: 'easeOut' }}
+                key="scene-1"
+                initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: reduceMotion ? 1 : 1.03 }}
+                transition={transition}
+                className="w-full"
               >
-                <Timeline />
-                <NftCard claimed={claimed} onClaim={handleClaimNft} />
-                <WishSky />
-                <Finale />
+                <Scene1Tree active={entered} onNext={() => goTo(2)} />
               </motion.div>
-            ) : (
-              <footer
-                key="locked-footer"
-                className="relative z-10 pb-16 pt-6 text-center text-xs text-white/45 sm:text-sm"
+            )}
+            {scene === 2 && (
+              <motion.div
+                key="scene-2"
+                initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: reduceMotion ? 1 : 1.03 }}
+                transition={transition}
+                className="w-full"
               >
-                <p>
-                  {content.footer}{' '}
-                  <span className="font-display font-medium text-white/75">{content.senderName}</span>
-                </p>
-              </footer>
+                <Scene2Polaroid onNext={() => goTo(3)} />
+              </motion.div>
+            )}
+            {scene === 3 && (
+              <motion.div
+                key="scene-3"
+                initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: reduceMotion ? 1 : 1.03 }}
+                transition={transition}
+                className="w-full"
+              >
+                <Scene3Galaxy />
+              </motion.div>
             )}
           </AnimatePresence>
         </main>

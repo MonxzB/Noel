@@ -6,6 +6,7 @@
 @import '@fontsource/be-vietnam-pro/600.css';
 @import '@fontsource/dancing-script/500.css';
 @import '@fontsource/dancing-script/700.css';
+@import '@fontsource/great-vibes/400.css';
 @import 'lenis/dist/lenis.css';
 
 @tailwind base;
@@ -144,6 +145,9 @@
   .tabular {
     font-variant-numeric: tabular-nums;
   }
+  .font-script {
+    font-family: 'Great Vibes', 'Dancing Script', cursive;
+  }
 }
 
 /* ---------- Aurora ---------- */
@@ -209,6 +213,84 @@
 
 @keyframes spin-slow {
   to { transform: rotate(360deg); }
+}
+
+/* ---------- Scene 1: Corner branch sway & golden pulse ---------- */
+@keyframes corner-sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+@keyframes corner-sway-flip {
+  0%, 100% { transform: scaleX(-1) rotate(-2deg); }
+  50% { transform: scaleX(-1) rotate(2deg); }
+}
+@keyframes card-hang-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+@keyframes star-pulse {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 14px rgba(255, 224, 102, 0.9)); }
+  50% { transform: scale(1.1); filter: drop-shadow(0 0 26px rgba(255, 240, 170, 1)); }
+}
+@keyframes pill-glow {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(255,209,102,0.85), 0 0 18px rgba(255,209,102,0.45), 0 8px 22px rgba(0,0,0,0.4); }
+  50% { box-shadow: 0 0 0 2px rgba(255,236,160,1), 0 0 30px rgba(255,209,102,0.8), 0 10px 26px rgba(0,0,0,0.45); }
+}
+@keyframes yes-breath-glow {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.22) inset,
+      0 8px 28px -4px rgba(255, 77, 109, 0.7),
+      0 0 26px rgba(255, 209, 102, 0.45);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1.5px rgba(255, 255, 255, 0.4) inset,
+      0 10px 36px -2px rgba(255, 77, 109, 0.95),
+      0 0 46px rgba(255, 209, 102, 0.85);
+  }
+}
+@keyframes bauble-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.75); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+@keyframes script-shimmer {
+  0% { transform: translateX(-120%); opacity: 0; }
+  20% { opacity: 0.9; }
+  80% { opacity: 0.9; }
+  100% { transform: translateX(140%); opacity: 0; }
+}
+
+/* ---------- Scene 2: Subtle diagonal argyle/diamond pattern ---------- */
+.bg-magenta-argyle {
+  background-color: #6a0d42;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 28px),
+    linear-gradient(180deg, #8e1050 0%, #6d0d42 52%, #5a0c3a 100%);
+}
+
+/* ---------- Scene 1-3: Red pill next button ---------- */
+.btn-next-pill {
+  @apply relative inline-flex min-h-[48px] min-w-[78px] items-center justify-center rounded-full px-6 text-gold transition-transform duration-200;
+  background: linear-gradient(145deg, #c8103a, #8e0826);
+  border: 1.5px solid #ffd166;
+  animation: pill-glow 2.4s ease-in-out infinite;
+}
+.btn-next-pill:hover {
+  transform: translateY(-1px) scale(1.05);
+}
+.btn-next-pill:active {
+  transform: scale(0.95);
+}
+
+/* ---------- 3D Card Book Flip helpers ---------- */
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .reduce-motion *,

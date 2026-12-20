@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 156" fill="none" preserveAspectRatio="xMidYMin slice">
+  <defs>
+    <linearGradient id="gPine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b3b24"/>
+      <stop offset="55%" stop-color="#156b38"/>
+      <stop offset="100%" stop-color="#093820"/>
+    </linearGradient>
+    <radialGradient id="gRed" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#ff9eb5"/>
+      <stop offset="40%" stop-color="#e11d48"/>
+      <stop offset="100%" stop-color="#881337"/>
+    </radialGradient>
+    <radialGradient id="gGold" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#fff8d6"/>
+      <stop offset="45%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </radialGradient>
+  </defs>
+  <!-- Draped pine garland silhouette -->
+  <path d="M-20 0 H1220 V42 C1130 78, 1040 84, 960 54 C880 86, 780 96, 680 62 C640 76, 620 82, 600 84 C580 82, 560 76, 520 62 C420 96, 320 86, 240 54 C160 84, 70 78, -20 42 Z" fill="url(#gPine)"/>
+  <path d="M-10 0 H1210 V24 C1120 58, 1040 62, 960 36 C880 66, 780 72, 680 42 C640 56, 618 62, 600 64 C582 62, 560 56, 520 42 C420 72, 320 66, 240 36 C160 62, 80 58, -10 24 Z" fill="#1b8244" opacity="0.72"/>
+  <path d="M80 62 Q145 78 210 58" stroke="#ffffff" stroke-opacity="0.35" stroke-width="4" stroke-linecap="round"/>
+  <path d="M320 72 Q405 88 490 62" stroke="#ffffff" stroke-opacity="0.35" stroke-width="4" stroke-linecap="round"/>
+  <path d="M710 62 Q795 88 880 72" stroke="#ffffff" stroke-opacity="0.35" stroke-width="4" stroke-linecap="round"/>
+  <path d="M990 58 Q1055 78 1120 62" stroke="#ffffff" stroke-opacity="0.35" stroke-width="4" stroke-linecap="round"/>
+  <!-- Baubles -->
+  <circle cx="140" cy="60" r="13" fill="url(#gGold)"/>
+  <circle cx="295" cy="62" r="11" fill="url(#gRed)"/>
+  <circle cx="425" cy="74" r="14" fill="url(#gGold)"/>
+  <circle cx="515" cy="54" r="10" fill="url(#gRed)"/>
+  <circle cx="685" cy="54" r="10" fill="url(#gRed)"/>
+  <circle cx="775" cy="74" r="14" fill="url(#gGold)"/>
+  <circle cx="905" cy="62" r="11" fill="url(#gRed)"/>
+  <circle cx="1060" cy="60" r="13" fill="url(#gGold)"/>
+  <!-- Holly berries -->
+  <g fill="#f43f5e">
+    <circle cx="62" cy="40" r="5"/><circle cx="72" cy="46" r="4.5"/><circle cx="60" cy="51" r="4.5"/>
+    <circle cx="225" cy="44" r="5"/><circle cx="235" cy="50" r="4.5"/><circle cx="222" cy="54" r="4.5"/>
+    <circle cx="362" cy="56" r="5"/><circle cx="372" cy="62" r="4.5"/><circle cx="359" cy="66" r="4.5"/>
+    <circle cx="828" cy="56" r="5"/><circle cx="838" cy="62" r="4.5"/><circle cx="825" cy="66" r="4.5"/>
+    <circle cx="965" cy="44" r="5"/><circle cx="975" cy="50" r="4.5"/><circle cx="962" cy="54" r="4.5"/>
+    <circle cx="1128" cy="40" r="5"/><circle cx="1138" cy="46" r="4.5"/><circle cx="1126" cy="51" r="4.5"/>
+  </g>
+  <!-- Center red satin bow + clearly visible twin golden bells -->
+  <g transform="translate(600, 56)">
+    <!-- Ribbon tails behind bells -->
+    <path d="M-8 10 L-44 62 L-28 54 L-16 64 L-2 16 Z" fill="#be123c"/>
+    <path d="M8 10 L44 62 L28 54 L16 64 L2 16 Z" fill="#e11d48"/>
+    <!-- Twin golden bells prominently splayed in front -->
+    <g transform="translate(-14, 16) rotate(-22)">
+      <path d="M-11 0 C-15 20, -24 34, -28 42 H10 C6 34, 1 20, 3 0 Z" fill="url(#gGold)" stroke="#fff3b0" stroke-width="1.2"/>
+      <ellipse cx="-9" cy="42" rx="18" ry="4.5" fill="#d97706"/>
+      <circle cx="-9" cy="47" r="5.5" fill="#fff5c0"/>
+    </g>
+    <g transform="translate(14, 16) rotate(22)">
+      <path d="M11 0 C15 20, 24 34, 28 42 H-10 C-6 34, -1 20, -3 0 Z" fill="url(#gGold)" stroke="#fff3b0" stroke-width="1.2"/>
+      <ellipse cx="9" cy="42" rx="18" ry="4.5" fill="#d97706"/>
+      <circle cx="9" cy="47" r="5.5" fill="#fff5c0"/>
+    </g>
+    <!-- Red bow loops on top -->
+    <path d="M0 4 C-28 -22, -62 -6, -48 18 C-38 30, -14 20, 0 10 Z" fill="url(#gRed)"/>
+    <path d="M0 4 C28 -22, 62 -6, 48 18 C38 30, 14 20, 0 10 Z" fill="url(#gRed)"/>
+    <circle cx="0" cy="7" r="10" fill="#fb7185" stroke="#ffd166" stroke-width="2.2"/>
+  </g>
+</svg>

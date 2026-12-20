@@ -1,11 +1,10 @@
 /**
  * ============================================================
- *  🎄 CHRISTMAS CHAIN — TOÀN BỘ NỘI DUNG CỦA TRANG Ở ĐÂY
+ *  🎄 GIÁNG SINH — TOÀN BỘ NỘI DUNG CỦA TRANG Ở ĐÂY
  * ============================================================
- *  Chỉ cần sửa file này là đủ: tên, lời chúc, kỷ niệm, link, nhạc, ảnh.
- *  - Muốn đổi xưng hô "mình/bạn" sang "anh/em": tìm & thay trong file này.
- *  - Ảnh: bỏ file vào public/images rồi ghi đường dẫn "/images/ten-file.jpg".
- *    Thiếu ảnh cũng không sao, trang tự dùng placeholder.
+ *  Chỉ cần sửa file này là đủ: tên, ảnh, lời nhắn, link liên hệ, nhạc.
+ *  - Ảnh: bản tối ưu trong public/photos/01.jpg … 12.jpg (bản gốc ở public/images/1.png … 12.png).
+ *    Mọi nơi dùng ảnh (thiệp Cảnh 1, dây đèn Cảnh 2, thiên hà Cảnh 3) đều lấy từ `photos`.
  *  - Nhạc: bỏ file vào public/audio rồi sửa music.src.
  *    Thiếu nhạc thì trang tự phát giai điệu hộp nhạc nhẹ nhàng.
  * ============================================================
@@ -13,10 +12,10 @@
 
 export interface Memory {
   title: string
-  date: string // hiển thị nguyên văn, ví dụ "12/03/2026"
+  date: string
   description?: string
-  image?: string // "/images/memory-1.jpg" (tuỳ chọn)
-  emoji?: string // dùng làm placeholder khi không có ảnh
+  image?: string
+  emoji?: string
 }
 
 export interface ContactLink {
@@ -24,18 +23,33 @@ export interface ContactLink {
   url: string
 }
 
+export interface PhotoItem {
+  src: string
+  title: string
+  caption: string
+}
+
+export type StickerTheme = 'sweet' | 'animals' | 'weather' | 'decor' | 'faces'
+
+export interface StickerItem {
+  src: string
+  staticSrc: string
+  theme: StickerTheme
+  alt: string
+  message?: string
+}
+
 export const content = {
   // ---------- Thông tin chính ----------
   recipientName: 'Dương Chang',
   senderName: 'Vũ Bảo',
-  /** Giờ địa phương của người xem. Đếm ngược tới mốc này. */
   targetDate: '2026-12-25T00:00:00',
 
   // ---------- SEO / ảnh xem trước khi gửi link qua Zalo/Messenger ----------
   meta: {
-    title: '🎄 Có một món quà Giáng sinh đang chờ bạn',
-    description: 'Một món quà nhỏ dành riêng cho bạn mùa Giáng sinh này. Bấm vào để mở nhé ✨',
-    /** Điền domain sau khi deploy (vd "https://noel-cua-minh.vercel.app") để ảnh OG hiện chuẩn trên Facebook/Zalo. */
+    title: '🎄 Có một món quà Giáng sinh đang chờ em',
+    description: 'Một trang web nhỏ anh làm như lời chúc Giáng sinh gửi em. Bấm vào để mở nhé ✨',
+    /** Điền domain sau khi deploy (vd "https://noel-cua-anh.vercel.app") để ảnh OG hiện chuẩn trên Facebook/Zalo. */
     siteUrl: '',
     ogImage: '/og-image.jpg',
   },
@@ -52,119 +66,468 @@ export const content = {
   gate: {
     line: 'Có một món quà đang chờ',
     hint: 'Bật âm thanh lên một chút nhé 🔊',
-    button: 'Mở món quà',
+    button: 'Connect Heart',
   },
 
-  // ---------- Hero ----------
-  hero: {
-    eyebrow: 'Giáng sinh 2026 • Gửi riêng cho bạn',
-    brand: 'Giáng sinh 2026',
-    loveBadge: '25/12 • Ấm áp',
-    greeting: 'Giáng sinh an lành,',
-    chainBadge: 'Món quà dành riêng cho bạn • 25/12/2026',
-    countdownLabel: 'Còn lại tới đêm Giáng sinh',
-    christmasToday: 'Hôm nay là Giáng sinh! 🎄',
-    scrollHint: 'Cuộn xuống để mở quà',
+  // ---------- Assets trang trí (public/assets & public/images) ----------
+  assets: {
+    tree: '/images/cay_thong.png',
+    star: '/assets/star.svg',
+    cornerBranch: '/assets/corner-branch.svg',
+    reindeer: '/assets/reindeer.svg',
+    garlandTop: '/assets/garland-top.svg',
+    gifts: ['/assets/gift-red.svg', '/assets/gift-gold.svg', '/assets/gift-white.svg'],
   },
 
-  // ---------- Cây thông tương tác (6–8 lời chúc) ----------
-  treeSection: {
-    badge: 'Cây thông điều ước',
-    title: 'Cây thông của bạn',
-    subtitle: 'Mỗi quả châu giữ một lời chúc. Chạm vào để mở nhé.',
-    unlockedText: 'Tất cả lời chúc đã được mở. Phần tiếp theo đã sẵn sàng rồi ✨',
-    lockedText: 'Mở hết các quả châu để mở khoá phần tiếp theo nhé',
+  // ---------- Danh sách 12 ảnh dùng chung cho cả 3 cảnh (tỷ lệ 4:5, đã tối ưu <200KB/ảnh) ----------
+  photos: [
+    {
+      src: '/photos/01.jpg',
+      title: 'Một ly cà phê',
+      caption: 'Cà phê hay trà sữa? Hôm nào em rảnh, anh mời nhé.',
+    },
+    {
+      src: '/photos/02.jpg',
+      title: 'Quán đèn vàng',
+      caption: 'Quán này lên đèn Noel đẹp lắm, hôm nào ghé thử không em?',
+    },
+    {
+      src: '/photos/03.jpg',
+      title: 'Phố đêm Noel',
+      caption: 'Tối Noel phố đông lắm, nhưng đi dạo một vòng cũng vui.',
+    },
+    {
+      src: '/photos/04.jpg',
+      title: 'Cây thông lớn',
+      caption: 'Cây thông to nhất anh thấy năm nay, chụp ảnh ở đây được đó.',
+    },
+    {
+      src: '/photos/05.jpg',
+      title: 'Chia nhau bánh',
+      caption: 'Bánh này nghe nói ngon, để anh thử trước rồi mách em.',
+    },
+    {
+      src: '/photos/06.jpg',
+      title: 'Món quà nhỏ',
+      caption: 'Chỉ là món quà nhỏ thôi, mong em không chê.',
+    },
+    {
+      src: '/photos/07.jpg',
+      title: 'Tối se lạnh',
+      caption: 'Trời se lạnh rồi, em nhớ giữ ấm nha.',
+    },
+    {
+      src: '/photos/08.jpg',
+      title: 'Ban công đêm',
+      caption: 'Cuối năm rồi, hy vọng em có vài buổi tối thật thảnh thơi.',
+    },
+    {
+      src: '/photos/09.jpg',
+      title: 'Hộp bánh nhỏ',
+      caption: 'Anh gói hơi vụng, em thông cảm nhé 😅',
+    },
+    {
+      src: '/photos/10.jpg',
+      title: 'Thiệp viết tay',
+      caption: 'Anh nói không giỏi, nên viết ra cho chắc.',
+    },
+    {
+      src: '/photos/11.jpg',
+      title: 'Hiệu sách cuối năm',
+      caption: 'Cuối năm ghé hiệu sách chọn một cuốn, em có gợi ý không?',
+    },
+    {
+      src: '/photos/12.jpg',
+      title: 'Dạo công viên',
+      caption: 'Đi dạo công viên buổi tối cũng là một kế hoạch hay đó.',
+    },
+  ] as PhotoItem[],
+
+  // ---------- Cảnh 1: Cây thông & Thiệp mở 3D ----------
+  scene1: {
+    scriptTop: 'Merry',
+    scriptBottom: 'Christmas',
+    cardCoverTop: 'WE WISH YOU A',
+    cardCoverScript: 'Merry Christmas',
+    cardLeftCaptions: ['Merry', 'Christmas'] as [string, string],
+    letterTitlePrefix: 'Gửi',
+    letterParagraphs: [
+      'Cảm ơn em vì thời gian qua đã trò chuyện và làm những ngày của anh vui hơn.',
+      'Anh không giỏi nói lời hoa mỹ nên làm trang web nhỏ này như một lời chúc Giáng sinh.',
+      'Mong em có một mùa Noel nhẹ nhàng, nhiều niềm vui và đủ ấm.',
+    ],
+    letterSignOffPrefix: 'Merry Christmas! 🎄 —',
+    cardTapCloseHint: 'Chạm vào thiệp để đóng lại',
+    cardTapOpenHint: 'Chạm vào thiệp trên cây để đọc lại thư',
+    nextAriaLabel: 'Sang dây đèn ảnh kỷ niệm',
   },
-  wishes: [
-    'Cảm ơn bạn vì đã xuất hiện trong năm nay của mình.',
-    'Chúc bạn một mùa đông luôn ấm, dù ngoài kia có lạnh thế nào.',
-    'Mong mọi điều bạn ước, Noel này đều gửi tới.',
-    'Nụ cười của bạn là thứ sáng nhất trên cây thông này.',
-    'Mình không giỏi nói, nên mình làm hẳn một trang web.',
-    'Nếu được chọn, mình muốn ở cạnh bạn đêm Noel.',
-    'Chúc bạn ăn nhiều bánh mà không lo tăng cân. Còn nếu có tăng, thì cũng vẫn rất đáng yêu.',
-    'Năm sau, mình mong được cùng bạn trang trí một cây thông thật.',
+
+  // ---------- Cảnh 2: Dây đèn treo ảnh Polaroid ----------
+  scene2: {
+    hint: 'Chạm vào từng tấm ảnh để đọc mặt sau • Vuốt nhẹ để tạo gió ✨',
+    polaroidCaption: 'Merry Christmas',
+    nextAriaLabel: 'Sang thiên hà ảnh 3D',
+    interludes: [
+      'Vài khung hình mùa Đông anh muốn được ở bên em trong tương lai',
+      'Trời cuối năm se lạnh rồi, mong em có vài buổi tối thật thảnh thơi ✨',
+      'Cảm ơn em vì thời gian qua đã trò chuyện cùng anh 🎄',
+    ],
+  },
+
+  // ---------- Cảnh 3: Thiên hà sticker động + chữ + sự kiện bay ngang (3D) ----------
+  stickers: [
+    // --- weather (5) ---
+    {
+      src: '/stickers/26c4.webp',
+      staticSrc: '/stickers/26c4.static.webp',
+      theme: 'weather',
+      alt: 'Người tuyết',
+      message: 'Trời lạnh nhớ mặc ấm nha em',
+    },
+    {
+      src: '/stickers/2603.webp',
+      staticSrc: '/stickers/2603.static.webp',
+      theme: 'weather',
+      alt: 'Người tuyết dưới tuyết rơi',
+      message: 'Tuyết rơi rồi, cẩn thận kẻo lạnh nha em',
+    },
+    {
+      src: '/stickers/2744.webp',
+      staticSrc: '/stickers/2744.static.webp',
+      theme: 'weather',
+      alt: 'Bông tuyết',
+      message: 'Chúc em một mùa đông thật nhẹ nhàng',
+    },
+    {
+      src: '/stickers/1f525.webp',
+      staticSrc: '/stickers/1f525.static.webp',
+      theme: 'weather',
+      alt: 'Ngọn lửa ấm',
+      message: 'Chút lửa ấm cho tối đông bớt lạnh nha',
+    },
+    {
+      src: '/stickers/1f332.webp',
+      staticSrc: '/stickers/1f332.static.webp',
+      theme: 'weather',
+      alt: 'Cây thông xanh',
+    },
+
+    // --- decor (9) ---
+    {
+      src: '/stickers/1f381.webp',
+      staticSrc: '/stickers/1f381.static.webp',
+      theme: 'decor',
+      alt: 'Hộp quà',
+      message: 'Quà nhỏ thôi, em đừng chê nha',
+    },
+    {
+      src: '/stickers/2b50.webp',
+      staticSrc: '/stickers/2b50.static.webp',
+      theme: 'decor',
+      alt: 'Ngôi sao',
+      message: 'Chúc em mọi điều ước thành sự thật',
+    },
+    {
+      src: '/stickers/1f514.webp',
+      staticSrc: '/stickers/1f514.static.webp',
+      theme: 'decor',
+      alt: 'Chuông Giáng sinh',
+      message: 'Ting ting! Giáng sinh an lành',
+    },
+    {
+      src: '/stickers/1f9e6.webp',
+      staticSrc: '/stickers/1f9e6.static.webp',
+      theme: 'decor',
+      alt: 'Tất Giáng sinh',
+      message: 'Chúc em nhận được thật nhiều quà',
+    },
+    {
+      src: '/stickers/1f389.webp',
+      staticSrc: '/stickers/1f389.static.webp',
+      theme: 'decor',
+      alt: 'Pháo giấy lễ hội',
+      message: 'Cuối năm rồi, chúc em nhiều niềm vui nha',
+    },
+    {
+      src: '/stickers/1f31f.webp',
+      staticSrc: '/stickers/1f31f.static.webp',
+      theme: 'decor',
+      alt: 'Sao lấp lánh',
+    },
+    {
+      src: '/stickers/2728.webp',
+      staticSrc: '/stickers/2728.static.webp',
+      theme: 'decor',
+      alt: 'Ánh sao nhỏ',
+    },
+    {
+      src: '/stickers/1f3b6.webp',
+      staticSrc: '/stickers/1f3b6.static.webp',
+      theme: 'decor',
+      alt: 'Nốt nhạc Noel',
+    },
+    {
+      src: '/stickers/1f388.webp',
+      staticSrc: '/stickers/1f388.static.webp',
+      theme: 'decor',
+      alt: 'Bóng bay đỏ',
+    },
+
+    // --- sweet (7) ---
+    {
+      src: '/stickers/1f36a.webp',
+      staticSrc: '/stickers/1f36a.static.webp',
+      theme: 'sweet',
+      alt: 'Bánh quy',
+      message: 'Bánh quy này giòn tan luôn',
+    },
+    {
+      src: '/stickers/2615.webp',
+      staticSrc: '/stickers/2615.static.webp',
+      theme: 'sweet',
+      alt: 'Ly cà phê nóng',
+      message: 'Một ly cà phê cho buổi tối se lạnh',
+    },
+    {
+      src: '/stickers/1f369.webp',
+      staticSrc: '/stickers/1f369.static.webp',
+      theme: 'sweet',
+      alt: 'Bánh donut',
+      message: 'Hôm nào ghé tiệm bánh ngọt thử không em?',
+    },
+    {
+      src: '/stickers/1f9cb.webp',
+      staticSrc: '/stickers/1f9cb.static.webp',
+      theme: 'sweet',
+      alt: 'Ly trà sữa',
+      message: 'Cà phê hay trà sữa, em chọn đi anh mời',
+    },
+    {
+      src: '/stickers/1f375.webp',
+      staticSrc: '/stickers/1f375.static.webp',
+      theme: 'sweet',
+      alt: 'Tách trà ấm',
+    },
+    {
+      src: '/stickers/1f353.webp',
+      staticSrc: '/stickers/1f353.static.webp',
+      theme: 'sweet',
+      alt: 'Quả dâu tây',
+    },
+    {
+      src: '/stickers/1f37f.webp',
+      staticSrc: '/stickers/1f37f.static.webp',
+      theme: 'sweet',
+      alt: 'Bắp rang bơ',
+    },
+
+    // --- animals (5) ---
+    {
+      src: '/stickers/1f427.webp',
+      staticSrc: '/stickers/1f427.static.webp',
+      theme: 'animals',
+      alt: 'Chim cánh cụt',
+      message: 'Chú chim cánh cụt gửi em chút vui vẻ',
+    },
+    {
+      src: '/stickers/1f98a.webp',
+      staticSrc: '/stickers/1f98a.static.webp',
+      theme: 'animals',
+      alt: 'Chú cáo nhỏ',
+      message: 'Cáo nhỏ cũng ra phố đón Noel nè',
+    },
+    {
+      src: '/stickers/1f43c.webp',
+      staticSrc: '/stickers/1f43c.static.webp',
+      theme: 'animals',
+      alt: 'Gấu trúc',
+      message: 'Gấu trúc chúc em ngủ ngon mỗi tối nha',
+    },
+    {
+      src: '/stickers/1f43f.webp',
+      staticSrc: '/stickers/1f43f.static.webp',
+      theme: 'animals',
+      alt: 'Chú sóc nhỏ',
+    },
+    {
+      src: '/stickers/1f989.webp',
+      staticSrc: '/stickers/1f989.static.webp',
+      theme: 'animals',
+      alt: 'Cú mèo mùa đông',
+    },
+
+    // --- faces (5) ---
+    {
+      src: '/stickers/1f973.webp',
+      staticSrc: '/stickers/1f973.static.webp',
+      theme: 'faces',
+      alt: 'Mặt tiệc tùng',
+      message: 'Noel vui vẻ nha em ơi!',
+    },
+    {
+      src: '/stickers/1f976.webp',
+      staticSrc: '/stickers/1f976.static.webp',
+      theme: 'faces',
+      alt: 'Mặt lạnh cóng',
+      message: 'Lạnh quá rồi, em nhớ quàng khăn vào nhé',
+    },
+    {
+      src: '/stickers/1f60a.webp',
+      staticSrc: '/stickers/1f60a.static.webp',
+      theme: 'faces',
+      alt: 'Mặt mỉm cười',
+      message: 'Chúc em lúc nào cũng giữ nụ cười này',
+    },
+    {
+      src: '/stickers/1f60b.webp',
+      staticSrc: '/stickers/1f60b.static.webp',
+      theme: 'faces',
+      alt: 'Mặt thích thú',
+    },
+    {
+      src: '/stickers/1f92d.webp',
+      staticSrc: '/stickers/1f92d.static.webp',
+      theme: 'faces',
+      alt: 'Mặt cười khúc khích',
+    },
+  ] as StickerItem[],
+
+  giftMessages: [
+    'Quà nhỏ cho em nè',
+    'Chúc em Noel vui nha',
+    'Ông già Noel nhờ gửi quà đó',
   ],
 
-  // ---------- Dòng thời gian kỷ niệm ----------
-  timeline: {
-    badge: 'Ký ức của tụi mình',
-    title: 'Chuyện tụi mình',
-    subtitle: 'Từng khoảnh khắc nhỏ mà mình luôn giữ kỹ trong lòng',
-  },
-  memories: [
-    {
-      title: 'Lần đầu nói chuyện',
-      date: '12/03/2026',
-      description: 'Một tin nhắn rất bình thường, nhưng mình đã đọc lại mấy lần.',
-      image: '/images/memory-1.jpg',
-      emoji: '💬',
+  scene3: {
+    hint: 'Kéo xoay góc nhìn • Chạm sticker • Chạm đôi nền gọi mưa sticker',
+    phrases: [
+      'Giáng sinh an lành',
+      'Chúc em một Noel thật ấm',
+      'Cảm ơn em vì thời gian qua',
+      'Chúc em luôn vui',
+      'Hẹn em một ly cà phê nhé ☕',
+      'Chúc em một cuối năm thật nhẹ nhàng',
+    ],
+    heroes: {
+      sleigh: '/stickers/hero-01.webp',
+      penguin: '/stickers/hero-02.webp',
+      bear: '/stickers/hero-03.webp',
+      balloon: '/stickers/hero-04.webp',
+      gingerbread: '/stickers/hero-05.webp',
+      elf: '/stickers/hero-06.webp',
     },
-    {
-      title: 'Ly cà phê đầu tiên',
-      date: '04/05/2026',
-      description: 'Bạn gọi trà đào, mình nhớ luôn tới bây giờ.',
-      image: '/images/memory-2.jpg',
-      emoji: '☕',
+    events: {
+      sleighIntervalMs: [12000, 18000] as [number, number],
+      shootingStarIntervalMs: [8000, 12000] as [number, number],
+      paradeIntervalMs: [10000, 15000] as [number, number],
+      balloonIntervalMs: [23000, 27000] as [number, number],
     },
-    {
-      title: 'Đi dạo dưới mưa',
-      date: '21/08/2026',
-      description: 'Quên mang ô, nhưng hôm đó lại là ngày vui nhất tháng.',
-      image: '/images/memory-3.jpg',
-      emoji: '🌧️',
-    },
-    {
-      title: 'Hôm nay — Giáng sinh',
-      date: '25/12/2026',
-      description: 'Điều ngọt ngào đang chờ bạn xác nhận…',
-      emoji: '🎁',
-    },
-  ] as Memory[],
-
-  // ---------- Thẻ kỷ niệm ----------
-  nft: {
-    badge: 'Thẻ kỷ niệm đặc biệt • Duy nhất 1 bản',
-    name: 'Kỷ niệm Giáng sinh 2026',
-    image: '/images/nft.jpg', // thiếu ảnh -> hình minh hoạ tự vẽ
-    artTitle: 'Mùa đông 2026',
-    artSub: 'Duy nhất 1 bản • Dành riêng cho bạn',
-    rarity: 'Phiên bản giới hạn',
-    vibe: 'Ấm áp',
-    season: 'Mùa đông 2026',
-    claimButton: 'Nhận thẻ kỷ niệm',
-    mintingText: 'Đang lưu giữ…',
-    mintedText: 'Đã nhận thành công',
-    ownedBadge: 'Đã sở hữu ✓',
   },
 
-  // ---------- Điều ước Giáng sinh ----------
-  wish: {
-    badge: 'Gửi điều ước lên trời đêm',
-    title: 'Điều ước Giáng sinh',
-    subtitle: 'Viết một điều ước, mình sẽ gửi nó lên trời đêm.',
-    placeholder: 'Mình ước…',
-    button: 'Gửi lên trời ✨',
-  },
-
-  // ---------- Lời nhắn cuối ----------
+  // ---------- Finale Overlay ----------
   finale: {
-    badge: 'Lời nhắn cuối cùng',
-    question: 'Noel này, mình đi dạo với bạn nhé?',
-    yesButton: 'Đồng ý 💖',
-    thinkButton: 'Không muốn 🎄',
-    yesMessage: 'Cảm ơn bạn nhiều lắm! Mình sẽ chuẩn bị thật chu đáo. Hẹn bạn đêm Noel nhé 💖',
-    thinkMessage: 'Không sao, mình đợi bạn. Chúc bạn Giáng sinh thật ấm áp 🎄',
-    contactButton: 'Nhắn cho mình',
+    badge: 'Một lời mời nhỏ',
+    triggerButton: 'Một điều nữa 💌',
+    question: 'Noel này, anh mời em một ly cà phê nhé?',
+    yesButton: 'Đồng ý ☕',
+    thinkButton: 'Để em suy nghĩ thêm',
+    yesMessage: 'Hẹn em nhé! Nhắn cho anh nha',
+    thinkMessage: 'Không sao, lúc nào rảnh thì nhắn anh nhé. Chúc em Giáng sinh vui vẻ 🎄',
+    contactButton: 'Nhắn cho anh',
   },
 
-  /** Nút "Nhắn cho mình" mở link đầu tiên. Các link sau hiện nhỏ bên dưới. */
+  /** Nút "Nhắn cho anh" mở link đầu tiên. Các link sau hiện nhỏ bên dưới. */
   contacts: [
     { label: 'Zalo', url: 'https://zalo.me/0900000000' },
     { label: 'Messenger', url: 'https://m.me/your.username' },
   ] as ContactLink[],
 
-  footer: 'Làm với thật nhiều ❤ bởi',
+  footer: 'Gửi từ',
+  stickerCredit: 'Sticker động: Noto Emoji Animation của Google, CC BY 4.0',
+
+  // ---------- Dữ liệu giữ lại cho các component cũ (đang ẩn khỏi flow) ----------
+  hero: {
+    eyebrow: 'Giáng sinh 2026 • Gửi em',
+    brand: 'Giáng sinh 2026',
+    loveBadge: '25/12 • Ấm áp',
+    greeting: 'Giáng sinh an lành,',
+    chainBadge: 'Lời chúc Giáng sinh • 25/12/2026',
+    countdownLabel: 'Còn lại tới đêm Giáng sinh',
+    christmasToday: 'Hôm nay là Giáng sinh! 🎄',
+    scrollHint: 'Cuộn xuống để mở quà',
+  },
+  treeSection: {
+    badge: 'Cây thông điều ước',
+    title: 'Cây thông của em',
+    subtitle: 'Mỗi quả châu giữ một lời chúc. Chạm vào để mở nhé.',
+    unlockedText: 'Tất cả lời chúc đã được mở ✨',
+    lockedText: 'Mở hết các quả châu để xem tiếp nhé',
+  },
+  wishes: [
+    'Cảm ơn em vì thời gian qua đã trò chuyện cùng anh.',
+    'Trời se lạnh rồi, em nhớ giữ ấm nha.',
+    'Cuối năm rồi, hy vọng em có vài buổi tối thật thảnh thơi.',
+    'Anh nói không giỏi, nên viết ra trang web này cho chắc.',
+    'Chúc em một mùa Noel nhẹ nhàng và nhiều niềm vui.',
+    'Cà phê hay trà sữa? Hôm nào em rảnh, anh mời nhé.',
+    'Chỉ là món quà nhỏ thôi, mong em không chê.',
+    'Chúc em một cuối năm thật bình yên 🎄',
+  ],
+  timeline: {
+    badge: 'Góc nhỏ mùa Noel',
+    title: 'Vài khoảnh khắc cuối năm',
+    subtitle: 'Những điều giản dị anh muốn chia sẻ cùng em',
+  },
+  memories: [
+    {
+      title: 'Cà phê hay trà sữa?',
+      date: '12/2026',
+      description: 'Hôm nào em rảnh, anh mời nhé.',
+      image: '/photos/01.jpg',
+      emoji: '☕',
+    },
+    {
+      title: 'Phố lên đèn Noel',
+      date: '12/2026',
+      description: 'Tối Noel phố đông lắm, nhưng đi dạo một vòng cũng vui.',
+      image: '/photos/03.jpg',
+      emoji: '✨',
+    },
+    {
+      title: 'Ghé hiệu sách cuối năm',
+      date: '12/2026',
+      description: 'Cuối năm ghé hiệu sách chọn một cuốn, em có gợi ý không?',
+      image: '/photos/11.jpg',
+      emoji: '📚',
+    },
+    {
+      title: 'Giáng sinh an lành',
+      date: '25/12/2026',
+      description: 'Chúc em một mùa Noel nhẹ nhàng và đủ ấm.',
+      emoji: '🎄',
+    },
+  ] as Memory[],
+  nft: {
+    badge: 'Thẻ kỷ niệm Giáng sinh',
+    name: 'Giáng sinh 2026',
+    image: '/photos/04.jpg',
+    artTitle: 'Mùa đông 2026',
+    artSub: 'Một lời chúc nhỏ gửi em',
+    rarity: 'Phiên bản mùa đông',
+    vibe: 'Nhẹ nhàng',
+    season: 'Mùa đông 2026',
+    claimButton: 'Lưu thẻ kỷ niệm',
+    mintingText: 'Đang lưu…',
+    mintedText: 'Đã lưu thành công',
+    ownedBadge: 'Đã lưu ✓',
+  },
+  wish: {
+    badge: 'Điều ước Giáng sinh',
+    title: 'Điều ước Giáng sinh',
+    subtitle: 'Viết một điều ước cuối năm nhé.',
+    placeholder: 'Em ước…',
+    button: 'Gửi lên trời ✨',
+  },
 }
 
 export type Content = typeof content

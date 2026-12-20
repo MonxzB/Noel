@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <radialGradient id="sg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fffef0"/>
+      <stop offset="35%" stop-color="#ffe066"/>
+      <stop offset="75%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff7cc" stop-opacity="0.9"/>
+      <stop offset="45%" stop-color="#ffd166" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ffd166" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="url(#halo)"/>
+  <!-- Secondary diagonal 4 points -->
+  <path d="M60 18 L67 53 L102 60 L67 67 L60 102 L53 67 L18 60 L53 53 Z" fill="#ffd166" opacity="0.85" transform="rotate(45 60 60)"/>
+  <!-- Primary 4 long points -->
+  <path d="M60 4 L69 51 L116 60 L69 69 L60 116 L51 69 L4 60 L51 51 Z" fill="url(#sg)"/>
+  <!-- Crisp bright core -->
+  <path d="M60 22 L65 55 L98 60 L65 65 L60 98 L55 65 L22 60 L55 55 Z" fill="#fffdf2" opacity="0.92"/>
+  <circle cx="60" cy="60" r="7" fill="#ffffff"/>
+</svg>

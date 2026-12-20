@@ -39,8 +39,11 @@ export default function Controls() {
     'glass glass-strong grid h-11 w-11 sm:h-12 sm:w-12 place-items-center rounded-full text-white/90 transition-transform hover:scale-105 active:scale-95'
   return (
     <div
-      className="fixed z-[70] flex flex-row gap-2 sm:flex-col sm:gap-3"
-      style={{ right: 'max(0.75rem, var(--safe-right))', bottom: 'calc(max(0.65rem, var(--safe-bottom)) + 10px)' }}
+      className="fixed z-[70] flex flex-row gap-2 sm:gap-2.5"
+      style={{
+        top: 'max(0.75rem, var(--safe-top))',
+        right: 'max(0.75rem, var(--safe-right))',
+      }}
     >
       <button
         type="button"

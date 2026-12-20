@@ -2,6 +2,7 @@ import confetti from 'canvas-confetti'
 
 const GOLD = ['#ffd166', '#ffe29a', '#fff4d6', '#f5b942', '#ffffff']
 const LOVE = ['#ff4d6d', '#ff8fab', '#ffd166', '#ffc2d1', '#ffffff']
+const FESTIVE = ['#dc2626', '#ef4444', '#ff4d6d', '#ffd166', '#ffe29a', '#f59e0b', '#ffffff']
 
 let heart: confetti.Shape | null = null
 function heartShape() {
@@ -71,4 +72,41 @@ export function heartFireworks(reduced = false) {
     [0.5, 0.45],
   ]
   bursts.forEach(([x, y], i) => setTimeout(() => fire(x, y), i * 380))
+}
+
+/** Red-gold Christmas fireworks and confetti for the coffee-invite Finale. */
+export function festiveFireworks(reduced = false) {
+  const burst = (x: number, y: number, count: number) =>
+    confetti({
+      particleCount: count,
+      spread: 360,
+      startVelocity: 28,
+      gravity: 0.65,
+      decay: 0.92,
+      ticks: 190,
+      scalar: 1.05,
+      origin: { x, y },
+      colors: FESTIVE,
+      zIndex: 120,
+    })
+
+  if (reduced) {
+    burst(0.5, 0.45, 36)
+    return
+  }
+
+  // Side red-gold confetti cannons
+  confetti({ particleCount: 70, angle: 60, spread: 62, origin: { x: 0, y: 0.78 }, colors: FESTIVE, zIndex: 120 })
+  confetti({ particleCount: 70, angle: 120, spread: 62, origin: { x: 1, y: 0.78 }, colors: FESTIVE, zIndex: 120 })
+
+  // Sky red-gold fireworks bursts
+  const bursts: [number, number][] = [
+    [0.5, 0.34],
+    [0.24, 0.38],
+    [0.76, 0.36],
+    [0.36, 0.24],
+    [0.64, 0.24],
+    [0.5, 0.44],
+  ]
+  bursts.forEach(([x, y], i) => setTimeout(() => burst(x, y, 52), 180 + i * 340))
 }
