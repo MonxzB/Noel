@@ -200,11 +200,11 @@ export default function ChristmasCard3D({ open, onClose }: Props) {
                 style={{ border: '1px solid var(--paper-accent)' }}
               />
 
-              {content.photos.slice(0, 2).map((p, i) => {
+              {content.scene1.cardLeftPhotos.map((src, i) => {
                 const label = content.scene1.cardLeftCaptions[i] ?? 'Merry Christmas'
                 return (
                   <div
-                    key={p.src}
+                    key={src}
                     className="relative z-10 w-[68%] rounded-[3px] bg-white p-1 pb-2.5 sm:w-[68%] sm:p-1.5 sm:pb-3.5"
                     style={{
                       transform: `rotate(${i === 0 ? -4 : 3.5}deg)`,
@@ -217,7 +217,12 @@ export default function ChristmasCard3D({ open, onClose }: Props) {
                       aria-hidden="true"
                     />
                     <div className="aspect-[4/3.8] w-full overflow-hidden rounded-[2px]">
-                      <PhotoArtwork src={p.src} alt={p.caption} fallbackTheme={i} />
+                      <PhotoArtwork
+                        src={src}
+                        alt={label}
+                        fallbackTheme={i}
+                        className="object-top"
+                      />
                     </div>
                     <p className="mt-1 text-center font-script text-sm leading-tight text-navy sm:mt-1 sm:text-base">
                       {label}

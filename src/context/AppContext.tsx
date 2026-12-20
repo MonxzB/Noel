@@ -3,6 +3,7 @@ import { content } from '../content'
 import { createMusicBox, type MusicBox } from '../lib/musicBox'
 import { detectTier, type Tier } from '../lib/device'
 import { load, save } from '../lib/storage'
+import { createYouTubeAudio, type YouTubeAudioController } from '../lib/youtubeAudio'
 
 interface AppState {
   entered: boolean
@@ -48,28 +49,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // ---------- music ----------
   const [musicOn, setMusicOn] = useState(false)
+  const ytRef = useRef<YouTubeAudioController | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const ctxRef = useRef<AudioContext | null>(null)
   const boxRef = useRef<MusicBox | null>(null)
-  const modeRef = useRef<'none' | 'file' | 'box'>('none')
+  const modeRef = useRef<'none' | 'youtube' | 'file' | 'box'>('none')
   const wantRef = useRef(false)
-
-  useEffect(() => {
-    // pre-create & preload audio element; errors are silent by design
-    const a = new Audio()
-    a.loop = true
-    a.preload = 'auto'
-    a.volume = content.music.volume
-    a.src = content.music.src
-    a.addEventListener('error', () => {
-      /* missing file -> fallback handled in startMusic */
-    })
-    audioRef.current = a
-    return () => {
-      a.pause()
-      a.src = ''
-    }
-  }, [])
 
   const playBox = useCallback(() => {
     const ctx = ctxRef.current
@@ -85,21 +70,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setMusicOn(true)
   }, [])
 
-  /** Must run inside a user gesture (click/tap). */
-  const startMusic = useCallback(() => {
-    wantRef.current = true
-    // Unlock an AudioContext synchronously within the gesture for the fallback synth.
-    if (!ctxRef.current && content.music.fallbackMusicBox) {
-      try {
-        const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
-        if (AC) ctxRef.current = new AC()
-      } catch {
-        ctxRef.current = null
-      }
-    }
-    ctxRef.current?.resume().catch(() => {})
-
-    if (modeRef.current === 'box') return playBox()
+  const playLocalOrBox = useCallback(() => {
     const a = audioRef.current
     if (!a || a.error) return playBox()
     const p = a.play()
@@ -114,7 +85,74 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [playBox])
 
+  useEffect(() => {
+    // Pre-create local <audio> element as fallback
+    const a = new Audio()
+    a.loop = true
+    a.preload = 'auto'
+    a.volume = content.music.volume
+    a.src = content.music.src
+    a.addEventListener('error', () => {
+      /* missing file -> fallback handled in playLocalOrBox */
+    })
+    audioRef.current = a
+
+    // Pre-initialize official YouTube IFrame Player if youtubeId is configured
+    const ytId = content.music.youtubeId?.trim()
+    if (ytId) {
+      ytRef.current = createYouTubeAudio(ytId, content.music.volume, {
+        onPlaying: () => {
+          boxRef.current?.stop()
+          audioRef.current?.pause()
+          modeRef.current = 'youtube'
+          setMusicOn(true)
+        },
+        onError: () => {
+          if (wantRef.current && modeRef.current !== 'file' && modeRef.current !== 'box') {
+            playLocalOrBox()
+          }
+        },
+      })
+    }
+
+    return () => {
+      ytRef.current?.destroy()
+      ytRef.current = null
+      a.pause()
+      a.src = ''
+    }
+  }, [playLocalOrBox])
+
+  /** Must run inside a user gesture (click/tap). */
+  const startMusic = useCallback(() => {
+    wantRef.current = true
+    // Unlock an AudioContext synchronously within the gesture for fallback synth if needed
+    if (!ctxRef.current && content.music.fallbackMusicBox) {
+      try {
+        const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+        if (AC) ctxRef.current = new AC()
+      } catch {
+        ctxRef.current = null
+      }
+    }
+    ctxRef.current?.resume().catch(() => {})
+
+    // Priority 1: YouTube IFrame Player (when configured and healthy)
+    const yt = ytRef.current
+    if (yt && !yt.hasFailed()) {
+      modeRef.current = 'youtube'
+      setMusicOn(true)
+      yt.play()
+      return
+    }
+
+    // Priority 2: Local MP3 -> Fallback MusicBox
+    if (modeRef.current === 'box') return playBox()
+    playLocalOrBox()
+  }, [playBox, playLocalOrBox])
+
   const stopMusic = useCallback(() => {
+    ytRef.current?.pause()
     audioRef.current?.pause()
     boxRef.current?.stop()
     setMusicOn(false)
@@ -131,10 +169,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const h = () => {
       if (document.hidden) {
+        ytRef.current?.pause()
         audioRef.current?.pause()
         boxRef.current?.stop()
       } else if (wantRef.current) {
-        if (modeRef.current === 'file') audioRef.current?.play().catch(() => {})
+        if (modeRef.current === 'youtube') ytRef.current?.play()
+        else if (modeRef.current === 'file') audioRef.current?.play().catch(() => {})
         else if (modeRef.current === 'box') boxRef.current?.start()
       }
     }

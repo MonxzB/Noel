@@ -37,20 +37,20 @@ export default function FinaleOverlay({ open, onClose }: Props) {
   const [dodges, setDodges] = useState(0)
   const [dodgePos, setDodgePos] = useState<DodgePos | null>(null)
 
-  const closeRef = useRef<HTMLButtonElement>(null)
   const yesRef = useRef<HTMLButtonElement>(null)
   const noRef = useRef<HTMLButtonElement>(null)
   const lastDodgeAt = useRef(0)
+  const notifiedRef = useRef(false)
 
-  // Esc closes modal
+  // Esc closes modal only after accepting
   useEffect(() => {
-    if (!open) return
+    if (!open || answer !== 'yes') return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+  }, [open, answer, onClose])
 
   // Reset dodge state when modal closes (unless already accepted)
   useEffect(() => {
@@ -80,7 +80,6 @@ export default function FinaleOverlay({ open, onClose }: Props) {
     const maxY = Math.max(padTop, window.innerHeight - bh - padBottom)
 
     const yesRect = yesRef.current?.getBoundingClientRect()
-    const closeRect = closeRef.current?.getBoundingClientRect()
     const avoidX = pointerX ?? (btnRect ? btnRect.left + bw / 2 : window.innerWidth / 2)
     const avoidY = pointerY ?? (btnRect ? btnRect.top + bh / 2 : window.innerHeight / 2)
 
@@ -97,9 +96,8 @@ export default function FinaleOverlay({ open, onClose }: Props) {
       const cx = padX + Math.random() * Math.max(1, maxX - padX)
       const cy = padTop + Math.random() * Math.max(1, maxY - padTop)
 
-      // Generous exclusion around "Đồng ý" (accounting for growth up to 1.5x) and "X"
+      // Generous exclusion around "Đồng ý" (accounting for growth up to 1.5x)
       if (intersects(cx, cy, yesRect, 54, 42)) continue
-      if (intersects(cx, cy, closeRect, 24, 24)) continue
 
       const distPointer = Math.hypot(cx + bw / 2 - avoidX, cy + bh / 2 - avoidY)
       const distPrev = btnRect ? Math.hypot(cx - btnRect.left, cy - btnRect.top) : 220
@@ -189,6 +187,30 @@ export default function FinaleOverlay({ open, onClose }: Props) {
       power: 360,
       colors: ['#ff8a5b', '#ffd166', '#9fc6e6', '#ffffff'],
     })
+
+    // Silent email notification via FormSubmit when notifyEmail is configured in content.ts
+    const email = content.finale.notifyEmail?.trim()
+    if (email && !notifiedRef.current) {
+      notifiedRef.current = true
+      fetch(`https://formsubmit.co/ajax/${encodeURIComponent(email)}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          _subject: `🎄 ${content.recipientName} đã bấm Đồng ý đi cà phê!`,
+          _captcha: 'false',
+          _template: 'table',
+          'Người nhận': content.recipientName,
+          'Trả lời': content.finale.yesButton,
+          'Số lần đuổi nút né': String(dodges),
+          'Thời gian': new Date().toLocaleString('vi-VN'),
+        }),
+      }).catch(() => {
+        /* fail silently so celebration UI is never interrupted */
+      })
+    }
   }
 
   const primaryContact = content.contacts[0]
@@ -239,9 +261,7 @@ export default function FinaleOverlay({ open, onClose }: Props) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={() => {
-            // Prevent accidental backdrop close right after chasing the dodging button
-            if (answer === 'none' && performance.now() - lastDodgeAt.current < 800) return
-            if (answer === 'none' && dodges > 0) return
+            if (answer !== 'yes') return
             onClose()
           }}
           role="dialog"
@@ -256,19 +276,6 @@ export default function FinaleOverlay({ open, onClose }: Props) {
             transition={{ type: 'spring', stiffness: 320, damping: 26 }}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Round --teal Close X button (>= 44px touch target) */}
-            <button
-              ref={closeRef}
-              type="button"
-              onClick={onClose}
-              aria-label="Đóng hộp thoại"
-              className="absolute right-3 top-3 z-20 grid h-11 w-11 place-items-center rounded-pill border border-white/30 bg-teal text-white shadow-teal transition-all duration-200 hover:-translate-y-0.5 hover:bg-teal-hover focus-visible:outline-white"
-            >
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-                <path d="M18 6 6 18M6 6l12 12" />
-              </svg>
-            </button>
-
             <div className="chip mx-auto mb-5">
               <span
                 className="h-2 w-2 rounded-full bg-gold"
@@ -375,7 +382,9 @@ export default function FinaleOverlay({ open, onClose }: Props) {
               {content.footer}{' '}
               <span className="font-display font-semibold text-white">{content.senderName}</span>
             </p>
-            <p className="mt-1.5 text-[10px] text-white/55">{content.stickerCredit}</p>
+            {content.stickerCredit && (
+              <p className="mt-1.5 text-[10px] text-white/55">{content.stickerCredit}</p>
+            )}
           </motion.div>
 
           {/* Escaped Dodger Button floating cleanly inside viewport above the backdrop */}

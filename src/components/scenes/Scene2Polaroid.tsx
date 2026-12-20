@@ -493,6 +493,17 @@ function PolaroidInspectModal({ photo, onClose }: { photo: HangingPhoto; onClose
 export default function Scene2Polaroid({ onNext }: Props) {
   const { reduceMotion } = useApp()
   const [selected, setSelected] = useState<HangingPhoto | null>(null)
+  const [atBottom, setAtBottom] = useState(false)
+  const [countdown, setCountdown] = useState<number | null>(null)
+  const bottomRef = useRef<HTMLDivElement>(null)
+  const advancedRef = useRef(false)
+
+  const goNext = useCallback(() => {
+    if (advancedRef.current) return
+    advancedRef.current = true
+    onNext()
+  }, [onNext])
+
   const [perString, setPerString] = useState(() => {
     if (typeof window === 'undefined') return 4
     return window.innerWidth < 640 ? 3 : window.innerWidth < 1024 ? 4 : 5
@@ -506,6 +517,44 @@ export default function Scene2Polaroid({ onNext }: Props) {
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
   }, [])
+
+  // One-way latch: once user reaches bottom of Scene 2, start 10s auto-advance without resetting
+  useEffect(() => {
+    const el = bottomRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setAtBottom(true)
+          io.disconnect()
+        }
+      },
+      { threshold: 0.35 },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
+  // Auto-advance to Scene 3 10s after reaching bottom (never resets on scrolling back up)
+  useEffect(() => {
+    if (!atBottom) return
+    setCountdown((prev) => (prev === null ? 10 : prev))
+
+    const id = window.setInterval(() => {
+      if (document.hidden) return
+      setCountdown((prev) => {
+        if (prev === null) return 10
+        if (prev <= 1) {
+          window.clearInterval(id)
+          goNext()
+          return 0
+        }
+        return prev - 1
+      })
+    }, 1000)
+
+    return () => window.clearInterval(id)
+  }, [atBottom, goNext])
 
   // Shared wind tracker from mousemove / touch swipe
   const windRef = useRef({ x: -999, y: -999, vx: 0, ts: 0 })
@@ -623,7 +672,10 @@ export default function Scene2Polaroid({ onNext }: Props) {
       </div>
 
       {/* Bottom Area with Slightly Desaturated Reindeer & Primary --teal Next Pill Button (→ Scene 3) */}
-      <div className="relative z-20 mx-auto flex min-h-[150px] w-full max-w-[960px] items-end justify-center px-4 pb-[calc(max(1.25rem,var(--safe-bottom))+16px)] pt-10 sm:min-h-[190px] sm:pt-14">
+      <div
+        ref={bottomRef}
+        className="relative z-20 mx-auto flex min-h-[168px] w-full max-w-[960px] flex-col items-center justify-end gap-2 px-4 pb-[calc(max(1.25rem,var(--safe-bottom))+16px)] pt-10 sm:min-h-[204px] sm:pt-14"
+      >
         <img
           src={content.assets.reindeer}
           alt=""
@@ -645,8 +697,8 @@ export default function Scene2Polaroid({ onNext }: Props) {
 
         <button
           type="button"
-          onClick={onNext}
-          className="btn-teal relative z-10 mb-3 min-w-[84px]"
+          onClick={goNext}
+          className="btn-teal relative z-10 min-w-[84px]"
           aria-label={content.scene2.nextAriaLabel}
         >
           <svg
@@ -663,6 +715,12 @@ export default function Scene2Polaroid({ onNext }: Props) {
             <path d="m13 6 6 6-6 6" />
           </svg>
         </button>
+
+        {countdown !== null && countdown > 0 && (
+          <p className="chip relative z-10 py-1 text-[11px] tabular" aria-live="polite">
+            Tự chuyển sang cảnh tiếp theo sau {countdown}s
+          </p>
+        )}
       </div>
 
       {/* Detached & 3D-Flipped Polaroid Lightbox */}

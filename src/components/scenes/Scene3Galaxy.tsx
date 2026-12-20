@@ -966,9 +966,11 @@ export default function Scene3Galaxy() {
             </motion.button>
           )}
         </AnimatePresence>
-        <p className="text-center text-[10px] text-textSoft drop-shadow-sm">
-          {content.stickerCredit}
-        </p>
+        {content.stickerCredit && (
+          <p className="text-center text-[10px] text-textSoft drop-shadow-sm">
+            {content.stickerCredit}
+          </p>
+        )}
       </div>
 
       {/* Finale Overlay Modal */}

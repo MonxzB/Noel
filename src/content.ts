@@ -56,9 +56,11 @@ export const content = {
 
   // ---------- Nhạc nền ----------
   music: {
+    /** Link hoặc ID video YouTube/YouTube Music (để trống '' nếu muốn phát file local bên dưới). */
+    youtubeId: 's2eFSQUJ1-M',
     src: '/audio/christmas.mp3',
-    volume: 0.45,
-    /** Khi không có file nhạc, phát giai điệu hộp nhạc "Silent Night" tự tổng hợp. */
+    volume: 0.22,
+    /** Khi không phát được YouTube hoặc thiếu file nhạc, phát giai điệu hộp nhạc "Silent Night" tự tổng hợp. */
     fallbackMusicBox: true,
   },
 
@@ -149,6 +151,7 @@ export const content = {
     scriptBottom: 'Christmas',
     cardCoverTop: 'WE WISH YOU A',
     cardCoverScript: 'Merry Christmas',
+    cardLeftPhotos: ['/images/avt.jpg', '/images/avt2.jpg'] as [string, string],
     cardLeftCaptions: ['Merry', 'Christmas'] as [string, string],
     letterTitlePrefix: 'Gửi',
     letterParagraphs: [
@@ -434,6 +437,12 @@ export const content = {
     yesMessage: 'Hẹn em nhé! Nhắn cho anh nha',
     thinkMessage: 'Không sao, lúc nào rảnh thì nhắn anh nhé. Chúc em Giáng sinh vui vẻ 🎄',
     contactButton: 'Nhắn cho anh',
+    /**
+     * Điền email của bạn vào đây (vd: 'vubao@gmail.com') để tự động nhận thông báo
+     * khi bạn ấy bấm "Đồng ý ☕" (dùng FormSubmit miễn phí, không cần backend).
+     * Lưu ý: bấm test "Đồng ý ☕" 1 lần rồi mở hộp thư bấm nút Activate của FormSubmit để kích hoạt.
+     */
+    notifyEmail: 'vbao1511@gmail.com',
   },
 
   /** Nút "Nhắn cho anh" mở link đầu tiên. Các link sau hiện nhỏ bên dưới. */
@@ -443,7 +452,7 @@ export const content = {
   ] as ContactLink[],
 
   footer: 'Gửi từ',
-  stickerCredit: 'Sticker động: Noto Emoji Animation của Google, CC BY 4.0',
+  stickerCredit: '',
 
   // ---------- Dữ liệu giữ lại cho các component cũ (đang ẩn khỏi flow) ----------
   hero: {
