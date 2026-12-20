@@ -1,6 +1,6 @@
-@import '@fontsource/space-grotesk/400.css';
-@import '@fontsource/space-grotesk/500.css';
-@import '@fontsource/space-grotesk/700.css';
+@import '@fontsource/cormorant-garamond/500.css';
+@import '@fontsource/cormorant-garamond/600.css';
+@import '@fontsource/cormorant-garamond/700.css';
 @import '@fontsource/be-vietnam-pro/300.css';
 @import '@fontsource/be-vietnam-pro/400.css';
 @import '@fontsource/be-vietnam-pro/600.css';
@@ -8,27 +8,17 @@
 @import '@fontsource/dancing-script/700.css';
 @import '@fontsource/great-vibes/400.css';
 @import 'lenis/dist/lenis.css';
+@import './styles/tokens.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --night: #050816;
-  --noel: #ff4d6d;
-  --gold: #ffd166;
-  --emerald: #2dd4a7;
-  --safe-top: env(safe-area-inset-top, 0px);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --safe-left: env(safe-area-inset-left, 0px);
-  --safe-right: env(safe-area-inset-right, 0px);
-}
-
 @layer base {
   html,
   body {
-    background: var(--night);
-    color: #eef2ff;
+    background: var(--sky-dark-top);
+    color: var(--text);
     overflow-x: hidden;
     overflow-x: clip;
     max-width: 100%;
@@ -44,90 +34,171 @@
     @apply font-display;
   }
   :focus-visible {
-    outline: 2px solid var(--gold);
+    outline: 2px solid var(--text);
     outline-offset: 3px;
     border-radius: 12px;
   }
   ::selection {
-    background: rgba(255, 77, 109, 0.4);
+    background: rgba(47, 138, 154, 0.45);
+    color: var(--text);
   }
 }
 
 @layer components {
-  /* Glassmorphism card with 1px gradient border */
-  .glass {
+  /* ---------- Shared Winter Night Blue Glass Surface ---------- */
+  .glass,
+  .glass-card {
     position: relative;
-    background: linear-gradient(160deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-    backdrop-filter: blur(18px) saturate(140%);
-    border-radius: 24px;
-    box-shadow:
-      0 10px 40px -10px rgba(0, 0, 0, 0.6),
-      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    background: var(--glass);
+    border: 1.5px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(var(--blur-glass));
+    backdrop-filter: blur(var(--blur-glass));
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow);
   }
-  .glass::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    padding: 1px;
-    border-radius: inherit;
-    background: linear-gradient(
-      135deg,
-      rgba(255, 77, 109, 0.75),
-      rgba(255, 209, 102, 0.35) 35%,
-      rgba(255, 255, 255, 0.08) 55%,
-      rgba(45, 212, 167, 0.65)
-    );
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
+
+  .glass-dark {
+    background: var(--glass-dark);
+    border: 1.5px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(var(--blur-glass));
+    backdrop-filter: blur(var(--blur-glass));
+    box-shadow: var(--shadow-soft);
   }
-  .glass-strong {
-    background: linear-gradient(160deg, rgba(20, 24, 54, 0.82), rgba(10, 12, 32, 0.7));
+
+  .glass-strong,
+  .glass-navy {
+    background: var(--navy-modal);
+    border: 1.5px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(var(--blur-glass));
+    backdrop-filter: blur(var(--blur-glass));
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow);
+  }
+
+  .glass-bubble {
+    background: var(--glass-white);
+    color: var(--navy);
+    border: 1.5px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(var(--blur-glass));
+    backdrop-filter: blur(var(--blur-glass));
+    box-shadow: var(--shadow-soft);
+  }
+
+  /* ---------- Editorial Eyebrow (Cormorant Garamond, uppercase, 0.35em tracking) ---------- */
+  .heading-eyebrow {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    text-transform: uppercase;
+    letter-spacing: 0.35em;
   }
 
   .text-gradient {
-    background: linear-gradient(100deg, #ffd166 0%, #ff8fab 45%, #ff4d6d 70%, #c4b5fd 100%);
+    background: linear-gradient(100deg, var(--text) 0%, var(--gold) 52%, var(--warm-from) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
-  .btn-neon {
-    @apply relative inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 font-display text-base font-medium text-white transition-transform duration-200;
-    background: linear-gradient(110deg, #ff4d6d, #ff7a90 40%, #ffb36b 75%, #ffd166);
-    box-shadow:
-      0 0 0 1px rgba(255, 255, 255, 0.18) inset,
-      0 8px 30px -6px rgba(255, 77, 109, 0.65),
-      0 0 40px -10px rgba(255, 209, 102, 0.6);
+  /* ---------- Primary Navigation Pill Button (--teal) ---------- */
+  .btn-teal,
+  .btn-next-pill {
+    @apply relative inline-flex min-h-[48px] items-center justify-center gap-2 px-7 font-body text-base font-semibold text-white transition-all duration-200;
+    border-radius: var(--radius-pill);
+    background: var(--teal);
+    border: 1.5px solid rgba(255, 255, 255, 0.32);
+    box-shadow: var(--shadow-teal);
   }
-  .btn-neon:hover {
-    transform: translateY(-1px) scale(1.02);
+  .btn-teal:hover,
+  .btn-next-pill:hover {
+    background: var(--teal-hover);
+    transform: translateY(-2px);
   }
-  .btn-neon:active {
-    transform: scale(0.97);
+  .btn-teal:active,
+  .btn-next-pill:active {
+    transform: translateY(0) scale(0.97);
   }
-  .btn-neon:disabled {
+  .btn-teal:focus-visible,
+  .btn-next-pill:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+  }
+  .btn-teal:disabled {
     @apply cursor-not-allowed opacity-70;
     transform: none;
   }
 
-  .btn-ghost {
-    @apply relative inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 font-display text-base font-medium text-white/90 transition-colors duration-200;
-    background: rgba(255, 255, 255, 0.06);
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16) inset;
+  /* ---------- Warm CTA Button (--warm-from -> --warm-to) ---------- */
+  .btn-warm,
+  .btn-neon {
+    @apply relative inline-flex min-h-[48px] items-center justify-center gap-2 px-7 font-body text-base font-semibold transition-all duration-200;
+    border-radius: var(--radius-pill);
+    color: var(--navy);
+    background: var(--warm-gradient);
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    box-shadow: var(--shadow-warm);
   }
-  .btn-ghost:hover {
-    background: rgba(255, 255, 255, 0.11);
+  .btn-warm:hover,
+  .btn-neon:hover {
+    transform: translateY(-2px) scale(1.02);
+  }
+  .btn-warm:active,
+  .btn-neon:active {
+    transform: scale(0.97);
+  }
+  .btn-warm:focus-visible,
+  .btn-neon:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
   }
 
+  /* ---------- Glass Ghost Button (transparent glass + white border) ---------- */
+  .btn-ghost {
+    @apply relative inline-flex min-h-[48px] items-center justify-center gap-2 px-6 font-body text-base font-medium text-white transition-all duration-200;
+    border-radius: var(--radius-pill);
+    background: var(--glass);
+    border: 1.5px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(var(--blur-glass));
+    backdrop-filter: blur(var(--blur-glass));
+    box-shadow: var(--shadow-soft);
+  }
+  .btn-ghost:hover {
+    background: var(--glass-hover);
+    transform: translateY(-1px);
+  }
+  .btn-ghost:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+  }
+
+  /* ---------- Glass Chip ---------- */
   .chip {
-    @apply inline-flex items-center gap-2 rounded-full px-3 py-1.5 font-display text-xs font-medium tracking-wide text-white/85;
-    background: rgba(255, 255, 255, 0.06);
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+    @apply inline-flex items-center gap-2 px-3.5 py-1.5 font-body text-xs font-medium tracking-wide text-white;
+    border-radius: var(--radius-pill);
+    background: var(--glass-dark);
+    border: 1px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(var(--blur-glass));
+    backdrop-filter: blur(var(--blur-glass));
+  }
+
+  /* ---------- Round Glass Icon Control (Music / Reduce motion) ---------- */
+  .btn-glass-icon {
+    @apply grid h-11 w-11 place-items-center text-white transition-all duration-200 sm:h-12 sm:w-12;
+    border-radius: var(--radius-pill);
+    background: var(--glass);
+    border: 1.5px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(var(--blur-glass));
+    backdrop-filter: blur(var(--blur-glass));
+    box-shadow: var(--shadow-soft);
+  }
+  .btn-glass-icon:hover {
+    background: var(--glass-hover);
+    transform: translateY(-1px) scale(1.04);
+  }
+  .btn-glass-icon:active {
+    transform: scale(0.95);
+  }
+  .btn-glass-icon:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
   }
 
   .section {
@@ -150,43 +221,28 @@
   }
 }
 
-/* ---------- Aurora ---------- */
-.aurora-blob {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(70px);
-  opacity: 0.38;
-  mix-blend-mode: screen;
-  will-change: transform;
+/* ---------- Winter Sky Ambient Keyframes ---------- */
+@keyframes moon-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -10px, 0); }
 }
-@keyframes aurora-a {
-  0%, 100% { transform: translate3d(-10%, -5%, 0) scale(1) rotate(0deg); }
-  50% { transform: translate3d(12%, 8%, 0) scale(1.25) rotate(25deg); }
+@keyframes cloud-drift-a {
+  0% { transform: translate3d(-18%, 0, 0); }
+  50% { transform: translate3d(14%, 0, 0); }
+  100% { transform: translate3d(-18%, 0, 0); }
 }
-@keyframes aurora-b {
-  0%, 100% { transform: translate3d(10%, 0, 0) scale(1.1) rotate(0deg); }
-  50% { transform: translate3d(-14%, 10%, 0) scale(0.9) rotate(-30deg); }
+@keyframes cloud-drift-b {
+  0% { transform: translate3d(16%, 0, 0); }
+  50% { transform: translate3d(-16%, 0, 0); }
+  100% { transform: translate3d(16%, 0, 0); }
 }
-@keyframes aurora-c {
-  0%, 100% { transform: translate3d(0, 10%, 0) scale(0.95); }
-  50% { transform: translate3d(8%, -12%, 0) scale(1.2); }
+@keyframes star-twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.75) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.18) rotate(8deg); }
 }
-
-/* ---------- Sleigh ---------- */
-@keyframes sleigh-fly {
-  0% { transform: translate3d(-30vw, 40px, 0) rotate(-6deg); opacity: 0; }
-  8% { opacity: 1; }
-  50% { transform: translate3d(0, -10px, 0) rotate(-3deg); }
-  92% { opacity: 1; }
-  100% { transform: translate3d(30vw, -70px, 0) rotate(-8deg); opacity: 0; }
-}
-
-/* ---------- Shooting star ---------- */
-@keyframes shooting {
-  0% { transform: translate3d(0, 0, 0) rotate(-28deg); opacity: 0; }
-  10% { opacity: 1; }
-  70% { opacity: 1; }
-  100% { transform: translate3d(-70vw, 0, 0) rotate(-28deg); opacity: 0; }
+@keyframes snow-glint {
+  0%, 100% { opacity: 0.15; transform: scale(0.6); }
+  50% { opacity: 0.95; transform: scale(1.2); }
 }
 
 /* ---------- Gift ---------- */
@@ -196,23 +252,7 @@
 }
 @keyframes glow-pulse {
   0%, 100% { opacity: 0.55; transform: scale(1); }
-  50% { opacity: 0.95; transform: scale(1.08); }
-}
-
-/* ---------- Ornament hint ---------- */
-@keyframes ornament-ping {
-  0% { transform: scale(0.9); opacity: 0.75; }
-  80%, 100% { transform: scale(1.9); opacity: 0; }
-}
-
-/* ---------- Holo ---------- */
-@keyframes holo-sweep {
-  0% { transform: translateX(-120%) skewX(-18deg); }
-  60%, 100% { transform: translateX(220%) skewX(-18deg); }
-}
-
-@keyframes spin-slow {
-  to { transform: rotate(360deg); }
+  50% { opacity: 0.92; transform: scale(1.08); }
 }
 
 /* ---------- Scene 1: Corner branch sway & golden pulse ---------- */
@@ -220,68 +260,34 @@
   0%, 100% { transform: rotate(-2deg); }
   50% { transform: rotate(2deg); }
 }
-@keyframes corner-sway-flip {
-  0%, 100% { transform: scaleX(-1) rotate(-2deg); }
-  50% { transform: scaleX(-1) rotate(2deg); }
-}
 @keyframes card-hang-sway {
   0%, 100% { transform: rotate(-3deg); }
   50% { transform: rotate(3deg); }
 }
 @keyframes star-pulse {
-  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 14px rgba(255, 224, 102, 0.9)); }
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 14px rgba(255, 209, 102, 0.9)); }
   50% { transform: scale(1.1); filter: drop-shadow(0 0 26px rgba(255, 240, 170, 1)); }
-}
-@keyframes pill-glow {
-  0%, 100% { box-shadow: 0 0 0 1px rgba(255,209,102,0.85), 0 0 18px rgba(255,209,102,0.45), 0 8px 22px rgba(0,0,0,0.4); }
-  50% { box-shadow: 0 0 0 2px rgba(255,236,160,1), 0 0 30px rgba(255,209,102,0.8), 0 10px 26px rgba(0,0,0,0.45); }
 }
 @keyframes yes-breath-glow {
   0%, 100% {
     box-shadow:
-      0 0 0 1px rgba(255, 255, 255, 0.22) inset,
-      0 8px 28px -4px rgba(255, 77, 109, 0.7),
-      0 0 26px rgba(255, 209, 102, 0.45);
+      0 0 0 1.5px rgba(255, 255, 255, 0.45) inset,
+      0 8px 26px -4px rgba(255, 138, 91, 0.55),
+      0 0 24px rgba(255, 209, 102, 0.45);
   }
   50% {
     box-shadow:
-      0 0 0 1.5px rgba(255, 255, 255, 0.4) inset,
-      0 10px 36px -2px rgba(255, 77, 109, 0.95),
-      0 0 46px rgba(255, 209, 102, 0.85);
+      0 0 0 2px rgba(255, 255, 255, 0.72) inset,
+      0 12px 34px -2px rgba(255, 138, 91, 0.8),
+      0 0 42px rgba(255, 209, 102, 0.85);
   }
 }
 @keyframes bauble-twinkle {
-  0%, 100% { opacity: 0.25; transform: scale(0.75); }
-  50% { opacity: 1; transform: scale(1.25); }
+  0%, 100% { opacity: 0.3; transform: scale(0.78); }
+  50% { opacity: 1; transform: scale(1.22); }
 }
-@keyframes script-shimmer {
-  0% { transform: translateX(-120%); opacity: 0; }
-  20% { opacity: 0.9; }
-  80% { opacity: 0.9; }
-  100% { transform: translateX(140%); opacity: 0; }
-}
-
-/* ---------- Scene 2: Subtle diagonal argyle/diamond pattern ---------- */
-.bg-magenta-argyle {
-  background-color: #6a0d42;
-  background-image:
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 28px),
-    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 28px),
-    linear-gradient(180deg, #8e1050 0%, #6d0d42 52%, #5a0c3a 100%);
-}
-
-/* ---------- Scene 1-3: Red pill next button ---------- */
-.btn-next-pill {
-  @apply relative inline-flex min-h-[48px] min-w-[78px] items-center justify-center rounded-full px-6 text-gold transition-transform duration-200;
-  background: linear-gradient(145deg, #c8103a, #8e0826);
-  border: 1.5px solid #ffd166;
-  animation: pill-glow 2.4s ease-in-out infinite;
-}
-.btn-next-pill:hover {
-  transform: translateY(-1px) scale(1.05);
-}
-.btn-next-pill:active {
-  transform: scale(0.95);
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
 }
 
 /* ---------- 3D Card Book Flip helpers ---------- */

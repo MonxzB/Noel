@@ -69,7 +69,7 @@ interface RainDrop {
 }
 
 const RAIN_POOL_SIZE = 20
-const HERO_SHADOW = 'drop-shadow(0 10px 16px rgba(55, 4, 14, 0.45))'
+const HERO_SHADOW = 'drop-shadow(0 10px 18px rgba(14, 31, 69, 0.42))'
 
 function randRange(min: number, max: number) {
   return min + Math.random() * (max - min)
@@ -590,7 +590,7 @@ export default function Scene3Events({
       y: cy,
       count: 14,
       power: 240,
-      colors: ['#ffd166', '#ffffff', '#ff85a1', '#ffe585'],
+      colors: ['#ffd166', '#ffffff', '#9fc6e6', '#e6e9f2'],
     })
 
     const msgs = content.giftMessages
@@ -611,13 +611,13 @@ export default function Scene3Events({
           className="relative h-[3px] w-[140px] rounded-full sm:w-[190px]"
           style={{
             background:
-              'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,224,130,0.65) 60%, #ffffff 100%)',
-            boxShadow: '0 0 14px rgba(255, 240, 180, 0.95)',
+              'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(207,230,255,0.7) 58%, #ffffff 100%)',
+            boxShadow: '0 0 14px rgba(230, 233, 242, 0.95)',
           }}
         >
           <span
             className="absolute -right-1 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-white"
-            style={{ boxShadow: '0 0 14px 4px rgba(255, 232, 150, 0.95)' }}
+            style={{ boxShadow: '0 0 14px 4px rgba(207, 230, 255, 0.95)' }}
           />
         </div>
       </div>
@@ -666,7 +666,7 @@ export default function Scene3Events({
             className="pointer-events-none h-11 w-11 object-contain sm:h-12 sm:w-12"
             style={{
               filter:
-                'drop-shadow(0 0 10px rgba(255, 224, 120, 0.95)) drop-shadow(0 5px 10px rgba(60, 4, 14, 0.5))',
+                'drop-shadow(0 0 10px rgba(255, 209, 102, 0.95)) drop-shadow(0 6px 12px rgba(14, 31, 69, 0.48))',
             }}
           />
         </button>
@@ -689,7 +689,7 @@ export default function Scene3Events({
               width: 52,
               height: 52,
               willChange: 'transform, opacity',
-              filter: 'drop-shadow(0 5px 9px rgba(60, 4, 14, 0.42))',
+              filter: 'drop-shadow(0 5px 10px rgba(14, 31, 69, 0.38))',
             }}
           />
         ))}

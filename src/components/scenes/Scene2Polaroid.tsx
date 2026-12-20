@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { content } from '../../content'
 import { useApp } from '../../context/AppContext'
 import { pointer, requestGyroPermission, tickPointer } from '../../lib/pointer'
+import Background from '../background/Background'
 import PhotoArtwork from './PhotoArtwork'
 
 interface Props {
@@ -39,93 +40,6 @@ const STRING_CONFIGS: WireStringConfig[] = [
 function wireY(t: number, sag: number) {
   const mt = 1 - t
   return mt * mt * 14 + 2 * mt * t * sag + t * t * 14
-}
-
-/** 2-layer slow warm golden bokeh + gentle drifting snow for Scene 2. */
-function WarmBokehAndSnow({ reduceMotion }: { reduceMotion: boolean }) {
-  const farBokeh = useMemo(
-    () =>
-      Array.from({ length: 10 }, (_, i) => ({
-        id: i,
-        left: `${5 + ((i * 31) % 90)}%`,
-        top: `${6 + ((i * 23) % 86)}%`,
-        size: 38 + (i % 4) * 24,
-        dur: 14 + (i % 5) * 3,
-        delay: (i % 5) * -2.2,
-      })),
-    [],
-  )
-  const nearBokeh = useMemo(
-    () =>
-      Array.from({ length: 10 }, (_, i) => ({
-        id: i,
-        left: `${8 + ((i * 43) % 86)}%`,
-        top: `${10 + ((i * 37) % 82)}%`,
-        size: 16 + (i % 4) * 12,
-        dur: 9 + (i % 4) * 2.5,
-        delay: (i % 6) * -1.7,
-      })),
-    [],
-  )
-  const flakes = useMemo(
-    () =>
-      Array.from({ length: 20 }, (_, i) => ({
-        id: i,
-        left: `${(i * 39) % 100}%`,
-        size: 2.5 + (i % 4) * 1.2,
-        dur: 8 + (i % 5) * 2.4,
-        delay: (i % 7) * -1.5,
-      })),
-    [],
-  )
-
-  return (
-    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-      {/* Layer 1: Far soft golden bokeh */}
-      {farBokeh.map((b) => (
-        <motion.span
-          key={`fb-${b.id}`}
-          className="absolute rounded-full blur-2xl"
-          style={{
-            left: b.left,
-            top: b.top,
-            width: b.size,
-            height: b.size,
-            background: 'radial-gradient(circle, rgba(255, 212, 118, 0.24), transparent 72%)',
-          }}
-          animate={reduceMotion ? undefined : { y: [-14, 18, -14], opacity: [0.35, 0.72, 0.35] }}
-          transition={{ duration: b.dur, repeat: Infinity, ease: 'easeInOut', delay: b.delay }}
-        />
-      ))}
-      {/* Layer 2: Near crisp warm bokeh */}
-      {nearBokeh.map((b) => (
-        <motion.span
-          key={`nb-${b.id}`}
-          className="absolute rounded-full blur-md"
-          style={{
-            left: b.left,
-            top: b.top,
-            width: b.size,
-            height: b.size,
-            background: 'radial-gradient(circle, rgba(255, 232, 155, 0.36), transparent 70%)',
-          }}
-          animate={reduceMotion ? undefined : { y: [12, -16, 12], opacity: [0.3, 0.78, 0.3] }}
-          transition={{ duration: b.dur, repeat: Infinity, ease: 'easeInOut', delay: b.delay }}
-        />
-      ))}
-      {/* Light drifting snow */}
-      {!reduceMotion &&
-        flakes.map((f) => (
-          <motion.span
-            key={`s2f-${f.id}`}
-            className="absolute -top-3 rounded-full bg-white/75"
-            style={{ left: f.left, width: f.size, height: f.size }}
-            animate={{ y: ['0vh', '104dvh'], x: [0, 12, -10, 6], opacity: [0, 0.78, 0.78, 0] }}
-            transition={{ duration: f.dur, repeat: Infinity, ease: 'linear', delay: f.delay }}
-          />
-        ))}
-    </div>
-  )
 }
 
 /** Wooden clothespin holding a polaroid on the fairy wire. */
@@ -324,18 +238,18 @@ function FairyStringBand({ cfg, photos, selectedId, windRef, onSelect, reduceMot
                 </feMerge>
               </filter>
             </defs>
-            {/* Dark warm wire */}
+            {/* Cool navy wire */}
             <path
               d={`M 0,14 Q 500,${cfg.sag} 1000,14`}
               fill="none"
-              stroke="rgba(45, 16, 28, 0.72)"
+              stroke="rgba(14, 31, 69, 0.58)"
               strokeWidth="2.4"
             />
             {/* Delicate golden copper highlight wire */}
             <path
               d={`M 0,14 Q 500,${cfg.sag} 1000,14`}
               fill="none"
-              stroke="rgba(255, 214, 128, 0.45)"
+              stroke="rgba(255, 209, 102, 0.52)"
               strokeWidth="1.1"
             />
             {/* Warm golden fairy bulbs lighting up left-to-right then twinkling in a wave */}
@@ -414,14 +328,15 @@ function FairyStringBand({ cfg, photos, selectedId, windRef, onSelect, reduceMot
                       transformOrigin: 'top center',
                       transform: `rotate(${photo.tilt}deg)`,
                       willChange: 'transform',
+                      boxShadow: '0 14px 28px rgba(20, 50, 110, 0.34)',
                     }}
-                    className={`group relative mt-1 block cursor-pointer rounded-[4px] bg-[#fffdf8] p-1.5 pb-5 text-left shadow-[0_14px_28px_rgba(24,2,14,0.52)] transition-shadow hover:shadow-[0_16px_34px_rgba(255,214,120,0.42)] focus-visible:outline-gold sm:p-2 sm:pb-6 ${cardWidthClass}`}
+                    className={`group relative mt-1 block cursor-pointer rounded-[4px] bg-white p-1.5 pb-5 text-left transition-shadow hover:shadow-glass focus-visible:outline-white sm:p-2 sm:pb-6 ${cardWidthClass}`}
                     aria-label={`Xem lời nhắn mặt sau ảnh ${pi + 1}`}
                   >
                     <WoodenPin />
 
                     {/* 4:5 Photo frame with Polaroid "developing" veil (white monochrome -> rich color ~1s) */}
-                    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[2px] bg-[#240918]">
+                    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[2px] bg-navy/15">
                       <div
                         className="h-full w-full transition-[filter] duration-1000 ease-out"
                         style={{
@@ -437,7 +352,7 @@ function FairyStringBand({ cfg, photos, selectedId, windRef, onSelect, reduceMot
                       </div>
                       {/* White developing haze fades out cleanly via opacity */}
                       <span
-                        className="pointer-events-none absolute inset-0 bg-[#fff8ee] transition-opacity duration-1000 ease-out"
+                        className="pointer-events-none absolute inset-0 bg-snow transition-opacity duration-1000 ease-out"
                         style={{
                           opacity: developed ? 0 : 0.88,
                           transitionDelay: `${(dropDelay + 0.12).toFixed(2)}s`,
@@ -447,7 +362,7 @@ function FairyStringBand({ cfg, photos, selectedId, windRef, onSelect, reduceMot
                     </div>
 
                     <p
-                      className="mt-1.5 whitespace-nowrap px-0.5 text-center font-script leading-[1.35] text-[#7a1044] sm:mt-2"
+                      className="mt-1.5 whitespace-nowrap px-0.5 text-center font-script leading-[1.35] text-navy sm:mt-2"
                       style={{ fontSize: 'clamp(10.5px, 2.5vw, 19px)' }}
                     >
                       {photo.title}
@@ -487,7 +402,8 @@ function PolaroidInspectModal({ photo, onClose }: { photo: HangingPhoto; onClose
 
   return createPortal(
     <motion.div
-      className="fixed inset-0 z-[85] flex flex-col items-center justify-center bg-[#18020d]/78 px-4 backdrop-blur-md"
+      className="fixed inset-0 z-[85] flex flex-col items-center justify-center px-4 backdrop-blur-md"
+      style={{ background: 'var(--navy-scrim)' }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -515,8 +431,11 @@ function PolaroidInspectModal({ photo, onClose }: { photo: HangingPhoto; onClose
           transition={{ duration: reduceMotion ? 0.15 : 0.78, ease: [0.32, 0.72, 0, 1] }}
         >
           {/* FRONT: Crisp enlarged 4:5 Polaroid photo */}
-          <div className="backface-hidden absolute inset-0 flex flex-col rounded-md bg-[#fffdf8] p-3.5 pb-8 shadow-[0_24px_60px_rgba(0,0,0,0.65)] sm:p-4 sm:pb-10">
-            <div className="aspect-[4/5] w-full overflow-hidden rounded-[2px] bg-[#240918]">
+          <div
+            className="backface-hidden absolute inset-0 flex flex-col rounded-md bg-white p-3.5 pb-8 sm:p-4 sm:pb-10"
+            style={{ boxShadow: 'var(--shadow)' }}
+          >
+            <div className="aspect-[4/5] w-full overflow-hidden rounded-[2px] bg-navy/15">
               <PhotoArtwork
                 src={photo.src}
                 alt={photo.caption}
@@ -524,36 +443,43 @@ function PolaroidInspectModal({ photo, onClose }: { photo: HangingPhoto; onClose
               />
             </div>
             <p
-              className="mt-2.5 whitespace-nowrap text-center font-script leading-[1.35] text-[#8e1050]"
+              className="mt-2.5 whitespace-nowrap text-center font-script leading-[1.35] text-navy"
               style={{ fontSize: 'clamp(1.25rem, 4.8vw, 1.85rem)' }}
             >
               {photo.title}
             </p>
           </div>
 
-          {/* BACK: Warm cream paper with handwritten caption */}
+          {/* BACK: Warm cream paper with blue-toned border & navy ink */}
           <div
-            className="backface-hidden absolute inset-0 flex flex-col justify-between rounded-md border border-[#d6b370]/65 p-6 text-center shadow-[0_24px_60px_rgba(0,0,0,0.65)] sm:p-7"
+            className="backface-hidden absolute inset-0 flex flex-col justify-between rounded-md p-6 text-center sm:p-7"
             style={{
               transform: 'rotateY(180deg)',
-              background: 'linear-gradient(145deg, #fffdf7 0%, #f8ecd3 100%)',
+              background: 'linear-gradient(145deg, var(--paper-top) 0%, var(--paper-bottom) 100%)',
+              border: '1.5px solid var(--paper-border)',
+              boxShadow: 'var(--shadow)',
             }}
           >
-            {/* Inner delicate vintage border */}
-            <div className="pointer-events-none absolute inset-3 rounded border border-[#d4a84f]/40" />
+            <div
+              className="pointer-events-none absolute inset-3 rounded"
+              style={{ border: '1px solid var(--paper-accent)' }}
+            />
 
-            <div className="relative z-10 flex items-center justify-between text-xs text-[#9f5c35]/80">
-              <span className="font-mono tracking-wider">Noel 2026</span>
+            <div className="relative z-10 flex items-center justify-between text-xs text-teal">
+              <span className="heading-eyebrow font-semibold tracking-[0.22em]">Noel 2026</span>
               <span aria-hidden="true">❄ 🎄</span>
             </div>
 
             <div className="relative z-10 my-auto px-2">
-              <p className="font-hand text-2xl font-bold leading-relaxed text-[#4b2528] sm:text-3xl">
+              <p className="font-hand text-2xl font-bold leading-relaxed text-navy sm:text-3xl">
                 “{photo.caption}”
               </p>
             </div>
 
-            <div className="relative z-10 border-t border-[#d4a84f]/35 pt-2.5 text-[11px] text-[#8d5248]/80">
+            <div
+              className="relative z-10 pt-2.5 text-[11px] text-navy/70"
+              style={{ borderTop: '1px solid var(--paper-accent)' }}
+            >
               Chạm ảnh để lật mặt trước • Chạm ra ngoài để treo lại lên dây
             </div>
           </div>
@@ -623,26 +549,25 @@ export default function Scene2Polaroid({ onNext }: Props) {
     <section
       onPointerMove={handlePointerMove}
       className="relative min-h-[100dvh] w-full overflow-x-clip"
-      style={{
-        background: 'linear-gradient(180deg, #8e1050 0%, #6b0d40 52%, #4a0a30 100%)',
-      }}
       aria-label="Cảnh 2: Dây đèn treo ảnh Polaroid kỷ niệm"
     >
-      {/* 2 layers of slow warm golden bokeh + gentle snow */}
-      <WarmBokehAndSnow reduceMotion={reduceMotion} />
+      {/* Shared Winter Night Blue Sky + Moon + Clouds + Stars + Cool/Warm Bokeh + Snow + Village */}
+      <Background variant="sky" showVillage showSnow showBokeh fixed />
 
-      {/* Fixed Festive Pine Garland at Top with soft matching top fade backdrop */}
+      {/* Fixed Festive Pine Garland at Top with matching blue sky fade backdrop */}
       <div
         className="pointer-events-none fixed inset-x-0 top-0 z-30 overflow-hidden"
         style={{
-          background: 'linear-gradient(to bottom, #8e1050 32%, rgba(142, 16, 80, 0.72) 56%, rgba(142, 16, 80, 0) 100%)',
+          background:
+            'linear-gradient(to bottom, var(--sky-top) 30%, rgba(59, 98, 171, 0.7) 56%, rgba(59, 98, 171, 0) 100%)',
         }}
         aria-hidden="true"
       >
         <img
           src={content.assets.garlandTop}
           alt=""
-          className="h-[78px] w-full object-cover object-top drop-shadow-[0_10px_18px_rgba(25,2,15,0.55)] sm:h-[108px] lg:h-[126px]"
+          className="h-[78px] w-full object-cover object-top sm:h-[108px] lg:h-[126px]"
+          style={{ filter: 'drop-shadow(0 10px 18px rgba(14, 31, 69, 0.36))' }}
         />
       </div>
 
@@ -651,9 +576,11 @@ export default function Scene2Polaroid({ onNext }: Props) {
         className="relative z-10 mx-auto w-full max-w-[1280px] pt-24 transition-[filter] duration-400 sm:pt-32 lg:pt-36"
         style={{ filter: selected ? 'brightness(0.45) blur(4px)' : undefined }}
       >
-        <p className="mb-2 px-4 text-center text-xs text-[#ffe7b8]/80 sm:text-sm">
-          {content.scene2.hint}
-        </p>
+        <div className="mb-3 flex justify-center px-4">
+          <p className="chip text-center text-xs sm:text-sm">
+            {content.scene2.hint}
+          </p>
+        </div>
 
         {stringGroups.map(({ cfg, photos }, idx) => (
           <div key={cfg.id} className="w-full">
@@ -666,50 +593,60 @@ export default function Scene2Polaroid({ onNext }: Props) {
               reduceMotion={reduceMotion}
             />
 
-            {/* Handwritten script line gently fading in between strings */}
+            {/* Handwritten script line on frosted dark-navy glass pill (guaranteed >= 4.5:1 contrast over bright horizon) */}
             {idx < content.scene2.interludes.length && (
-              <motion.p
-                className={`mx-auto my-4 max-w-2xl px-5 text-center leading-relaxed text-[#ffe7b3] drop-shadow-[0_2px_12px_rgba(40,4,22,0.7)] sm:my-7 ${
-                  idx === 0 ? 'font-script' : 'font-hand font-bold'
-                }`}
-                style={{
-                  fontSize:
-                    idx === 0
-                      ? 'clamp(1.55rem, 5.2vw, 2.75rem)'
-                      : 'clamp(1.35rem, 3.8vw, 2.15rem)',
-                  textWrap: 'balance',
-                }}
+              <motion.div
+                className="mx-auto my-4 flex max-w-2xl justify-center px-4 sm:my-7"
                 initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.4 }}
                 transition={{ duration: 0.75, ease: 'easeOut' }}
               >
-                {content.scene2.interludes[idx]}
-              </motion.p>
+                <p
+                  className={`glass-dark rounded-glass px-6 py-3 text-center leading-relaxed text-white sm:px-8 sm:py-3.5 ${
+                    idx === 0 ? 'font-script' : 'font-hand font-bold'
+                  }`}
+                  style={{
+                    fontSize:
+                      idx === 0
+                        ? 'clamp(1.5rem, 5vw, 2.6rem)'
+                        : 'clamp(1.3rem, 3.6vw, 2.05rem)',
+                    textWrap: 'balance',
+                  }}
+                >
+                  {content.scene2.interludes[idx]}
+                </p>
+              </motion.div>
             )}
           </div>
         ))}
       </div>
 
-      {/* Bottom Area with Golden Reindeer & Next Pill Button (→ Scene 3) */}
+      {/* Bottom Area with Slightly Desaturated Reindeer & Primary --teal Next Pill Button (→ Scene 3) */}
       <div className="relative z-20 mx-auto flex min-h-[150px] w-full max-w-[960px] items-end justify-center px-4 pb-[calc(max(1.25rem,var(--safe-bottom))+16px)] pt-10 sm:min-h-[190px] sm:pt-14">
         <img
           src={content.assets.reindeer}
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-2 left-2 w-24 opacity-95 drop-shadow-[0_6px_16px_rgba(0,0,0,0.45)] sm:bottom-3 sm:left-4 sm:w-36 lg:w-44"
+          className="pointer-events-none absolute bottom-2 left-2 w-24 opacity-95 sm:bottom-3 sm:left-4 sm:w-36 lg:w-44"
+          style={{
+            filter: 'saturate(0.72) brightness(0.96) drop-shadow(0 6px 14px rgba(14, 31, 69, 0.3))',
+          }}
         />
         <img
           src={content.assets.reindeer}
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-2 right-2 w-24 -scale-x-100 opacity-95 drop-shadow-[0_6px_16px_rgba(0,0,0,0.45)] sm:bottom-3 sm:right-4 sm:w-36 lg:w-44"
+          className="pointer-events-none absolute bottom-2 right-2 w-24 -scale-x-100 opacity-95 sm:bottom-3 sm:right-4 sm:w-36 lg:w-44"
+          style={{
+            filter: 'saturate(0.72) brightness(0.96) drop-shadow(0 6px 14px rgba(14, 31, 69, 0.3))',
+          }}
         />
 
         <button
           type="button"
           onClick={onNext}
-          className="btn-next-pill relative z-10 mb-3"
+          className="btn-teal relative z-10 mb-3 min-w-[84px]"
           aria-label={content.scene2.nextAriaLabel}
         >
           <svg

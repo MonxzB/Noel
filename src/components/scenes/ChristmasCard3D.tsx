@@ -10,9 +10,9 @@ interface Props {
 }
 
 /**
- * 3D book-opening Christmas card:
- * - Closed: ornate red cover with gold filigree & "WE WISH YOU A Merry Christmas"
- * - Open: cream-paper spread with 2 rotated polaroids on left + typewriter Vietnamese letter on right
+ * 3D book-opening Christmas card (Winter Night Blue edition):
+ * - Closed: deep winter blue & gold filigree cover ("WE WISH YOU A" in Cormorant Garamond + "Merry Christmas" in Great Vibes)
+ * - Open: warm cream-paper spread with blue-toned borders & shadows, navy/teal ink, and --teal close chip
  */
 export default function ChristmasCard3D({ open, onClose }: Props) {
   const { reduceMotion } = useApp()
@@ -23,7 +23,6 @@ export default function ChristmasCard3D({ open, onClose }: Props) {
   const totalChars = fullLines.reduce((sum, l) => sum + l.length, 0)
   const [typed, setTyped] = useState(0)
 
-  // Start typewriter shortly after cover flips open
   useEffect(() => {
     if (!open) {
       setTyped(0)
@@ -52,7 +51,6 @@ export default function ChristmasCard3D({ open, onClose }: Props) {
     }
   }, [open, reduceMotion, totalChars])
 
-  // Esc key closes card
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -62,7 +60,6 @@ export default function ChristmasCard3D({ open, onClose }: Props) {
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
 
-  // Compute sliced typewriter paragraphs
   let remaining = typed
   const renderedLines = fullLines.map((line) => {
     if (remaining <= 0) return ''
@@ -78,24 +75,21 @@ export default function ChristmasCard3D({ open, onClose }: Props) {
       aria-modal="true"
       aria-label="Thiệp chúc mừng Giáng sinh"
     >
-      {/* Backdrop click closes */}
+      {/* Cool navy scrim backdrop */}
       <button
         type="button"
         onClick={onClose}
         aria-label="Đóng thiệp"
-        className="absolute inset-0 cursor-pointer bg-black/30"
+        className="absolute inset-0 cursor-pointer backdrop-blur-[4px]"
+        style={{ background: 'var(--navy-scrim)' }}
       />
 
-      {/* Book wrapper: shifts half-page right when opened so the 2-page spread stays dead-center */}
+      {/* Book wrapper */}
       <motion.div
         className="relative z-10 cursor-pointer select-none"
         style={{ perspective: '1400px' }}
         initial={{ scale: 0.32, opacity: 0, y: 12 }}
-        animate={{
-          scale: 1,
-          opacity: 1,
-          y: 0,
-        }}
+        animate={{ scale: 1, opacity: 1, y: 0 }}
         exit={{ scale: 0.28, opacity: 0, y: 16 }}
         transition={{ duration: reduceMotion ? 0.2 : 0.7, ease: [0.22, 1, 0.36, 1] }}
         onClick={onClose}
@@ -105,23 +99,26 @@ export default function ChristmasCard3D({ open, onClose }: Props) {
           animate={{ x: open ? '50%' : '0%' }}
           transition={{ duration: reduceMotion ? 0.15 : 0.9, ease: [0.32, 0.72, 0, 1] }}
         >
-          {/* RIGHT PAGE (Stationary cream base with typewriter letter) */}
+          {/* RIGHT PAGE (Warm cream paper, cool blue border & shadow, deep navy + teal ink) */}
           <div
-            className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-r-xl border border-[#d6b370]/60 p-2.5 text-left shadow-[0_18px_45px_rgba(0,0,0,0.55)] sm:p-5"
+            className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-r-xl p-2.5 text-left sm:p-5"
             style={{
-              background: 'linear-gradient(135deg, #fffdf7 0%, #f9efd9 100%)',
-              boxShadow: 'inset 10px 0 18px -12px rgba(120,70,20,0.28), 0 18px 45px rgba(0,0,0,0.5)',
+              background: 'linear-gradient(135deg, var(--paper-top) 0%, var(--paper-bottom) 100%)',
+              border: '1.5px solid var(--paper-border)',
+              boxShadow: 'inset 10px 0 18px -12px rgba(20, 50, 110, 0.24), var(--shadow)',
             }}
           >
-            {/* Delicate inner gold border */}
-            <div className="pointer-events-none absolute inset-1.5 rounded-r-lg border border-[#d4a84f]/40 sm:inset-2.5" />
+            <div
+              className="pointer-events-none absolute inset-1.5 rounded-r-lg sm:inset-2.5"
+              style={{ border: '1px solid var(--paper-accent)' }}
+            />
 
             <div className="relative z-10 flex h-full flex-col justify-between">
-              <h3 className="font-hand text-[17px] font-bold leading-snug text-[#9f1239] sm:text-xl md:text-2xl">
+              <h3 className="font-hand text-[17px] font-bold leading-snug text-navy sm:text-xl md:text-2xl">
                 {content.scene1.letterTitlePrefix} {content.recipientName}
               </h3>
 
-              <div className="my-1.5 flex-1 space-y-1.5 overflow-hidden font-body text-[10px] leading-[1.45] text-[#4a2626] sm:my-3 sm:space-y-2.5 sm:text-xs md:text-[13px]">
+              <div className="my-1.5 flex-1 space-y-1.5 overflow-hidden font-body text-[10px] leading-[1.45] text-navy/90 sm:my-3 sm:space-y-2.5 sm:text-xs md:text-[13px]">
                 {renderedLines.slice(0, -1).map((txt, idx) => (
                   <p key={idx} className="min-h-[1em]">
                     {txt}
@@ -129,10 +126,13 @@ export default function ChristmasCard3D({ open, onClose }: Props) {
                 ))}
               </div>
 
-              <p className="border-t border-[#d4a84f]/30 pt-1.5 font-hand text-sm font-bold text-[#be123c] sm:pt-2 sm:text-lg md:text-xl">
+              <p
+                className="pt-1.5 font-hand text-sm font-bold text-teal sm:pt-2 sm:text-lg md:text-xl"
+                style={{ borderTop: '1px solid var(--paper-accent)' }}
+              >
                 {renderedLines[renderedLines.length - 1]}
                 {typed < totalChars && open && (
-                  <span className="ml-0.5 inline-block h-3.5 w-[1.5px] animate-pulse bg-[#be123c] align-middle" />
+                  <span className="ml-0.5 inline-block h-3.5 w-[1.5px] animate-pulse bg-teal align-middle" />
                 )}
               </p>
             </div>
@@ -145,66 +145,81 @@ export default function ChristmasCard3D({ open, onClose }: Props) {
             animate={{ rotateY: open ? -178 : 0 }}
             transition={{ duration: reduceMotion ? 0.15 : 1.05, ease: [0.32, 0.72, 0, 1] }}
           >
-            {/* FRONT COVER (Ornate crimson & gold) */}
+            {/* FRONT COVER (Winter Night Blue + gold filigree) */}
             <div
-              className="backface-hidden absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-[#f3c669] p-4 text-center shadow-[0_20px_50px_rgba(0,0,0,0.6)]"
+              className="backface-hidden absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-gold/85 p-4 text-center"
               style={{
-                background: 'radial-gradient(circle at 35% 25%, #d61b48 0%, #9b0b2c 60%, #6d061e 100%)',
+                background:
+                  'radial-gradient(circle at 35% 25%, var(--sky-mid) 0%, var(--sky-dark-top) 56%, var(--navy) 100%)',
+                boxShadow: 'var(--shadow)',
               }}
             >
-              {/* Ornate gold double frame */}
-              <div className="pointer-events-none absolute inset-2.5 rounded-lg border border-[#ffd166]/65" />
-              <div className="pointer-events-none absolute inset-3.5 rounded-md border border-[#ffd166]/35" />
-              {/* Corner flourishes */}
-              <span className="pointer-events-none absolute left-4 top-4 text-xs text-gold/80">✦</span>
-              <span className="pointer-events-none absolute right-4 top-4 text-xs text-gold/80">✦</span>
-              <span className="pointer-events-none absolute bottom-4 left-4 text-xs text-gold/80">✦</span>
-              <span className="pointer-events-none absolute bottom-4 right-4 text-xs text-gold/80">✦</span>
+              <div
+                className="pointer-events-none absolute inset-2.5 rounded-lg"
+                style={{ border: '1px solid var(--glass-border)' }}
+              />
+              <div className="pointer-events-none absolute inset-3.5 rounded-md border border-gold/40" />
+              <span className="pointer-events-none absolute left-4 top-4 text-xs text-gold/85">✦</span>
+              <span className="pointer-events-none absolute right-4 top-4 text-xs text-gold/85">✦</span>
+              <span className="pointer-events-none absolute bottom-4 left-4 text-xs text-gold/85">✦</span>
+              <span className="pointer-events-none absolute bottom-4 right-4 text-xs text-gold/85">✦</span>
 
               <span className="mb-2 text-lg text-gold sm:text-2xl" aria-hidden="true">
                 ✶
               </span>
-              <p className="font-display text-[9px] font-semibold tracking-[0.26em] text-[#ffe6a3] sm:text-xs">
+              <p className="heading-eyebrow text-[9px] font-semibold text-white/90 sm:text-[11px]">
                 {content.scene1.cardCoverTop}
               </p>
               <p
-                className="mt-2 font-script text-3xl leading-tight text-[#ffe28a] sm:text-5xl"
-                style={{ textShadow: '0 2px 14px rgba(255, 209, 102, 0.55)' }}
+                className="mt-2 font-script text-3xl leading-tight text-gold sm:text-5xl"
+                style={{ textShadow: '0 2px 16px rgba(255, 209, 102, 0.55)' }}
               >
                 {content.scene1.cardCoverScript}
               </p>
-              <div className="mt-3 h-px w-16 bg-gradient-to-r from-transparent via-[#ffd166] to-transparent" />
-              <p className="mt-2 font-hand text-sm text-[#fff0c4] sm:text-base">{content.recipientName}</p>
+              <div
+                className="mt-3 h-px w-16"
+                style={{
+                  background: 'linear-gradient(90deg, transparent, var(--gold), transparent)',
+                }}
+              />
+              <p className="mt-2 font-hand text-sm text-snow sm:text-base">{content.recipientName}</p>
             </div>
 
-            {/* BACK OF COVER = LEFT INTERIOR PAGE (2 rotated polaroids) */}
+            {/* BACK OF COVER = LEFT INTERIOR PAGE (2 rotated polaroids on cream paper) */}
             <div
-              className="backface-hidden absolute inset-0 flex flex-col items-center justify-center gap-2.5 overflow-hidden rounded-l-xl border border-[#d6b370]/60 p-2.5 sm:gap-3.5 sm:p-4"
+              className="backface-hidden absolute inset-0 flex flex-col items-center justify-center gap-2 overflow-hidden rounded-l-xl p-2 sm:gap-2.5 sm:p-3.5"
               style={{
                 transform: 'rotateY(180deg)',
-                background: 'linear-gradient(225deg, #fffdf7 0%, #f8edd6 100%)',
-                boxShadow: 'inset -10px 0 18px -12px rgba(120,70,20,0.28)',
+                background: 'linear-gradient(225deg, var(--paper-top) 0%, var(--paper-bottom) 100%)',
+                border: '1.5px solid var(--paper-border)',
+                boxShadow: 'inset -10px 0 18px -12px rgba(20, 50, 110, 0.24)',
               }}
             >
-              <div className="pointer-events-none absolute inset-1.5 rounded-l-lg border border-[#d4a84f]/40 sm:inset-2.5" />
+              <div
+                className="pointer-events-none absolute inset-1.5 rounded-l-lg sm:inset-2.5"
+                style={{ border: '1px solid var(--paper-accent)' }}
+              />
 
               {content.photos.slice(0, 2).map((p, i) => {
                 const label = content.scene1.cardLeftCaptions[i] ?? 'Merry Christmas'
                 return (
                   <div
                     key={p.src}
-                    className="relative z-10 w-[78%] rounded-[3px] bg-white p-1.5 pb-4 shadow-[0_6px_16px_rgba(60,20,20,0.22)] sm:w-[76%] sm:p-2 sm:pb-5"
-                    style={{ transform: `rotate(${i === 0 ? -4.5 : 4}deg)` }}
+                    className="relative z-10 w-[68%] rounded-[3px] bg-white p-1 pb-2.5 sm:w-[68%] sm:p-1.5 sm:pb-3.5"
+                    style={{
+                      transform: `rotate(${i === 0 ? -4 : 3.5}deg)`,
+                      boxShadow: '0 6px 16px rgba(20, 50, 110, 0.22)',
+                    }}
                   >
-                    {/* Tape piece */}
                     <span
-                      className="pointer-events-none absolute -top-2 left-1/2 h-3 w-8 -translate-x-1/2 rotate-2 bg-amber-100/75 shadow-sm"
+                      className="pointer-events-none absolute -top-2 left-1/2 h-2.5 w-7 -translate-x-1/2 rotate-2 shadow-sm"
+                      style={{ background: 'rgba(159, 198, 230, 0.65)' }}
                       aria-hidden="true"
                     />
-                    <div className="aspect-[4/4.2] w-full overflow-hidden rounded-[2px]">
+                    <div className="aspect-[4/3.8] w-full overflow-hidden rounded-[2px]">
                       <PhotoArtwork src={p.src} alt={p.caption} fallbackTheme={i} />
                     </div>
-                    <p className="mt-1 text-center font-script text-sm leading-none text-[#881337] sm:mt-1.5 sm:text-lg">
+                    <p className="mt-1 text-center font-script text-sm leading-tight text-navy sm:mt-1 sm:text-base">
                       {label}
                     </p>
                   </div>
@@ -215,16 +230,18 @@ export default function ChristmasCard3D({ open, onClose }: Props) {
         </motion.div>
       </motion.div>
 
-      {/* Subtle tap-to-close hint */}
+      {/* Tap-to-close --teal chip */}
       {open && (
-        <motion.p
-          className="relative z-10 mt-6 rounded-full bg-black/35 px-4 py-1.5 text-xs text-[#ffe8b3] backdrop-blur-sm sm:text-sm"
+        <motion.button
+          type="button"
+          onClick={onClose}
+          className="btn-teal relative z-10 mt-6 min-h-[44px] px-5 py-2 text-xs sm:text-sm"
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.7 }}
         >
           {content.scene1.cardTapCloseHint}
-        </motion.p>
+        </motion.button>
       )}
     </div>
   )

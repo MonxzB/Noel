@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { content, type StickerItem, type StickerTheme } from '../../content'
 import { useApp } from '../../context/AppContext'
 import { emitSparkles } from '../../lib/events'
+import Background from '../background/Background'
 import FinaleOverlay from './FinaleOverlay'
 import Scene3Events from './Scene3Events'
 
@@ -131,7 +132,7 @@ function makeSnowflakeSprite(size = 48) {
 
   const grd = g.createRadialGradient(m, m, 0, m, m, m)
   grd.addColorStop(0, 'rgba(255,255,255,0.85)')
-  grd.addColorStop(0.35, 'rgba(255,245,250,0.28)')
+  grd.addColorStop(0.35, 'rgba(207,230,255,0.32)')
   grd.addColorStop(1, 'rgba(255,255,255,0)')
   g.fillStyle = grd
   g.fillRect(0, 0, size, size)
@@ -301,15 +302,16 @@ function SnowIcingTop() {
     <div className="pointer-events-none fixed inset-x-0 top-0 z-30 overflow-hidden" aria-hidden="true">
       <svg
         viewBox="0 0 1440 84"
-        className="h-[46px] w-full drop-shadow-[0_6px_12px_rgba(85,4,12,0.4)] sm:h-[62px] lg:h-[72px]"
+        className="h-[46px] w-full sm:h-[62px] lg:h-[72px]"
+        style={{ filter: 'drop-shadow(0 6px 14px rgba(14, 31, 69, 0.36))' }}
         preserveAspectRatio="none"
         fill="none"
       >
         <defs>
           <linearGradient id="icingGrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="72%" stopColor="#fff7fa" />
-            <stop offset="100%" stopColor="#fce4ec" />
+            <stop offset="72%" stopColor="var(--snow)" />
+            <stop offset="100%" stopColor="var(--snow-shadow)" />
           </linearGradient>
         </defs>
         <path
@@ -334,8 +336,8 @@ function SnowIcingTop() {
 }
 
 const STICKER_OUTLINE_FILTER =
-  'drop-shadow(1.5px 0 0 #ffffff) drop-shadow(-1.5px 0 0 #ffffff) drop-shadow(0 1.5px 0 #ffffff) drop-shadow(0 -1.5px 0 #ffffff) drop-shadow(0 6px 12px rgba(60, 4, 14, 0.48))'
-const STICKER_MOBILE_FILTER = 'drop-shadow(0 6px 10px rgba(60, 4, 14, 0.45))'
+  'drop-shadow(1.5px 0 0 #ffffff) drop-shadow(-1.5px 0 0 #ffffff) drop-shadow(0 1.5px 0 #ffffff) drop-shadow(0 -1.5px 0 #ffffff) drop-shadow(0 6px 14px rgba(14, 31, 69, 0.42))'
+const STICKER_MOBILE_FILTER = 'drop-shadow(0 6px 12px rgba(14, 31, 69, 0.4))'
 
 export default function Scene3Galaxy() {
   const { reduceMotion, tier } = useApp()
@@ -658,8 +660,8 @@ export default function Scene3Galaxy() {
         el.style.opacity = Math.min(1, opacity * (0.85 + sweet * 0.25)).toFixed(3)
         el.style.textShadow =
           sweet > 0.35
-            ? `0 0 ${glow.toFixed(0)}px rgba(255, 255, 255, 0.98), 0 0 ${(glow * 1.7).toFixed(0)}px rgba(255, 214, 130, 0.9)`
-            : '0 2px 12px rgba(70, 5, 14, 0.65)'
+            ? `0 0 ${glow.toFixed(0)}px rgba(255, 255, 255, 0.96), 0 0 ${(glow * 1.6).toFixed(0)}px rgba(207, 230, 255, 0.85)`
+            : '0 2px 12px rgba(14, 31, 69, 0.65)'
       }
     }
 
@@ -739,7 +741,7 @@ export default function Scene3Galaxy() {
         y: e.clientY,
         count: 10,
         power: 180,
-        colors: ['#ffffff', '#ffd166', '#fce7f3'],
+        colors: ['#ffffff', '#ffd166', '#9fc6e6'],
       })
     } else {
       lastBgTapRef.current = { time: now, x: e.clientX, y: e.clientY }
@@ -762,7 +764,7 @@ export default function Scene3Galaxy() {
       y: cy,
       count: 10,
       power: 215,
-      colors: ['#ffffff', '#ffe585', '#ffd166', '#fce7f3'],
+      colors: ['#ffffff', '#ffd166', '#9fc6e6', '#e6e9f2'],
     })
 
     setBouncingId(slotIdx)
@@ -791,9 +793,6 @@ export default function Scene3Galaxy() {
   return (
     <section
       className="relative h-[100dvh] w-full overflow-hidden select-none touch-none"
-      style={{
-        background: 'radial-gradient(circle at 50% 45%, #dc1626 0%, #d1121f 48%, #b30d1a 100%)',
-      }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -802,6 +801,8 @@ export default function Scene3Galaxy() {
       }}
       aria-label="Cảnh 3: Thiên hà sticker động và lời chúc Giáng sinh 3D"
     >
+      {/* Darker Winter Night Blue Sky (#2b4f95 -> #3a74c0) + Moon, Clouds, Twinkling Stars */}
+      <Background variant="dark" showVillage={false} showSnow={false} />
       {/* Fixed Dripping Snow/Icing Top Border */}
       <SnowIcingTop />
 
@@ -907,12 +908,12 @@ export default function Scene3Galaxy() {
 
       {/* Subtle interaction hint below top icing */}
       <div className="pointer-events-none fixed inset-x-0 top-[64px] z-30 flex justify-center px-4 sm:top-[68px]">
-        <p className="max-w-[332px] rounded-full bg-black/25 px-3.5 py-1 text-center text-[11px] font-medium leading-snug text-white/90 backdrop-blur-sm sm:max-w-none sm:text-xs">
+        <p className="chip max-w-[332px] text-center text-[11px] leading-snug sm:max-w-none sm:text-xs">
           {content.scene3.hint}
         </p>
       </div>
 
-      {/* Single Floating Chat Speech Bubble (auto-hides after ~2.5s) */}
+      {/* Single Floating White-Glass Chat Speech Bubble (--navy text, auto-hides after ~2.5s) */}
       <AnimatePresence>
         {bubble && !finaleOpen && (
           <div
@@ -927,11 +928,16 @@ export default function Scene3Galaxy() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.85, y: -6 }}
               transition={{ type: 'spring', stiffness: 420, damping: 22 }}
-              className="relative rounded-2xl border border-[#ffd166]/65 bg-[#fffdf8] px-4 py-2.5 text-center font-body text-xs font-medium leading-snug text-[#6d0d2d] shadow-[0_12px_30px_rgba(40,4,14,0.48)] sm:text-sm"
+              className="glass-bubble relative rounded-2xl px-4 py-2.5 text-center font-body text-xs font-semibold leading-snug sm:text-sm"
             >
               {bubble.text}
               <span
-                className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b border-r border-[#ffd166]/65 bg-[#fffdf8]"
+                className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45"
+                style={{
+                  background: 'var(--glass-white)',
+                  borderRight: '1.5px solid var(--glass-border)',
+                  borderBottom: '1.5px solid var(--glass-border)',
+                }}
                 aria-hidden="true"
               />
             </motion.div>
@@ -939,14 +945,18 @@ export default function Scene3Galaxy() {
         )}
       </AnimatePresence>
 
-      {/* Finale Trigger Pill ("Một điều nữa 💌") + Noto Credit */}
+      {/* Finale Trigger Pill ("Một điều nữa 💌" glass button) + Noto Credit */}
       <div className="pointer-events-none fixed inset-x-0 bottom-[calc(max(0.65rem,var(--safe-bottom))+6px)] z-40 flex flex-col items-center gap-2 px-4">
         <AnimatePresence>
           {showFinaleTrigger && !finaleOpen && (
             <motion.button
               type="button"
               onClick={() => setFinaleOpen(true)}
-              className="glass glass-strong pointer-events-auto inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 font-display text-sm font-semibold text-white shadow-[0_0_26px_rgba(255,209,102,0.5)] transition-transform hover:scale-105 active:scale-95 sm:text-base"
+              className="btn-ghost pointer-events-auto min-h-[48px] px-6 font-body text-sm font-semibold text-white sm:text-base"
+              style={{
+                background: 'var(--glass-dark)',
+                boxShadow: 'var(--shadow-soft), 0 0 22px rgba(207, 230, 255, 0.35)',
+              }}
               initial={{ opacity: 0, y: 18, scale: 0.92 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 12 }}
@@ -956,7 +966,7 @@ export default function Scene3Galaxy() {
             </motion.button>
           )}
         </AnimatePresence>
-        <p className="text-center text-[10px] text-white/60 drop-shadow-sm">
+        <p className="text-center text-[10px] text-textSoft drop-shadow-sm">
           {content.stickerCredit}
         </p>
       </div>

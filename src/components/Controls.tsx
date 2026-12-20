@@ -35,8 +35,6 @@ function MotionIcon({ reduced }: { reduced: boolean }) {
 /** Fixed corner controls: music + reduce motion. */
 export default function Controls() {
   const { musicOn, toggleMusic, reduceMotion, toggleReduceMotion } = useApp()
-  const base =
-    'glass glass-strong grid h-11 w-11 sm:h-12 sm:w-12 place-items-center rounded-full text-white/90 transition-transform hover:scale-105 active:scale-95'
   return (
     <div
       className="fixed z-[70] flex flex-row gap-2 sm:gap-2.5"
@@ -47,25 +45,25 @@ export default function Controls() {
     >
       <button
         type="button"
-        className={base}
+        className="btn-glass-icon"
         onClick={toggleMusic}
         aria-pressed={musicOn}
         aria-label={musicOn ? 'Tắt nhạc nền' : 'Bật nhạc nền'}
         title={musicOn ? 'Tắt nhạc' : 'Bật nhạc'}
       >
-        <span className={musicOn ? 'text-gold' : 'text-white/60'}>
+        <span className={musicOn ? 'text-white' : 'text-white/55'}>
           <MusicIcon on={musicOn} />
         </span>
       </button>
       <button
         type="button"
-        className={base}
+        className="btn-glass-icon"
         onClick={toggleReduceMotion}
         aria-pressed={reduceMotion}
         aria-label={reduceMotion ? 'Bật lại hiệu ứng chuyển động' : 'Giảm hiệu ứng chuyển động'}
         title={reduceMotion ? 'Bật hiệu ứng' : 'Giảm hiệu ứng'}
       >
-        <span className={reduceMotion ? 'text-white/60' : 'text-emerald'}>
+        <span className={reduceMotion ? 'text-white/55' : 'text-white'}>
           <MotionIcon reduced={reduceMotion} />
         </span>
       </button>

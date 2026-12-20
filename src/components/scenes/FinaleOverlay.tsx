@@ -187,7 +187,7 @@ export default function FinaleOverlay({ open, onClose }: Props) {
       y: r.top + r.height / 2,
       count: 48,
       power: 360,
-      colors: ['#dc2626', '#ff4d6d', '#ffd166', '#ffe29a', '#ffffff'],
+      colors: ['#ff8a5b', '#ffd166', '#9fc6e6', '#ffffff'],
     })
   }
 
@@ -233,7 +233,8 @@ export default function FinaleOverlay({ open, onClose }: Props) {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[85] flex items-center justify-center bg-[#19030b]/75 px-4 backdrop-blur-md"
+          className="fixed inset-0 z-[85] flex items-center justify-center px-4 backdrop-blur-md"
+          style={{ background: 'var(--navy-scrim)' }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -248,29 +249,34 @@ export default function FinaleOverlay({ open, onClose }: Props) {
           aria-labelledby="finale-modal-question"
         >
           <motion.div
-            className="glass glass-strong relative w-full max-w-lg overflow-hidden px-6 py-9 text-center sm:px-10 sm:py-11"
+            className="glass-navy relative w-full max-w-lg overflow-hidden px-6 py-9 text-center sm:px-10 sm:py-11"
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.92, y: 14 }}
             transition={{ type: 'spring', stiffness: 320, damping: 26 }}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Close X button (>= 44px touch target) */}
+            {/* Round --teal Close X button (>= 44px touch target) */}
             <button
               ref={closeRef}
               type="button"
               onClick={onClose}
               aria-label="Đóng hộp thoại"
-              className="absolute right-2.5 top-2.5 z-20 grid h-11 w-11 place-items-center rounded-full text-white/65 transition-colors hover:bg-white/10 hover:text-white"
+              className="absolute right-3 top-3 z-20 grid h-11 w-11 place-items-center rounded-pill border border-white/30 bg-teal text-white shadow-teal transition-all duration-200 hover:-translate-y-0.5 hover:bg-teal-hover focus-visible:outline-white"
             >
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
                 <path d="M18 6 6 18M6 6l12 12" />
               </svg>
             </button>
 
             <div className="chip mx-auto mb-5">
-              <span className="h-2 w-2 rounded-full bg-noel shadow-[0_0_8px_#ff4d6d]" />
-              <span>{content.finale.badge}</span>
+              <span
+                className="h-2 w-2 rounded-full bg-gold"
+                style={{ boxShadow: '0 0 8px var(--gold)' }}
+              />
+              <span className="heading-eyebrow text-[11px] font-semibold tracking-[0.26em]">
+                {content.finale.badge}
+              </span>
             </div>
 
             <h2
@@ -303,7 +309,7 @@ export default function FinaleOverlay({ open, onClose }: Props) {
                     style={{
                       animation: reduceMotion ? undefined : 'yes-breath-glow 2.4s ease-in-out infinite',
                     }}
-                    className="btn-neon relative z-10 w-full max-w-[240px] sm:w-auto sm:min-w-[190px]"
+                    className="btn-warm relative z-10 w-full max-w-[240px] sm:w-auto sm:min-w-[190px]"
                   >
                     {content.finale.yesButton}
                   </motion.button>
@@ -330,7 +336,7 @@ export default function FinaleOverlay({ open, onClose }: Props) {
                   transition={{ duration: 0.45 }}
                   aria-live="polite"
                 >
-                  <p className="text-base leading-relaxed text-[#fff5e6] sm:text-lg">
+                  <p className="text-base leading-relaxed text-snow sm:text-lg">
                     {content.finale.yesMessage}
                   </p>
 
@@ -339,14 +345,14 @@ export default function FinaleOverlay({ open, onClose }: Props) {
                       href={primaryContact.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn-neon mt-7 px-8"
+                      className="btn-warm mt-7 px-8"
                     >
                       💌 {content.finale.contactButton} ({primaryContact.label})
                     </a>
                   )}
 
                   {otherContacts.length > 0 && (
-                    <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-white/65">
+                    <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-textSoft">
                       <span>Hoặc nhắn qua:</span>
                       {otherContacts.map((c) => (
                         <a
@@ -354,7 +360,7 @@ export default function FinaleOverlay({ open, onClose }: Props) {
                           href={c.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-[44px] items-center rounded-full px-3 underline decoration-gold/50 underline-offset-4 transition-colors hover:text-gold"
+                          className="inline-flex min-h-[44px] items-center rounded-pill px-3 underline decoration-gold/60 underline-offset-4 transition-colors hover:text-gold"
                         >
                           {c.label}
                         </a>
@@ -365,11 +371,11 @@ export default function FinaleOverlay({ open, onClose }: Props) {
               )}
             </AnimatePresence>
 
-            <p className="mt-8 text-xs text-white/45">
+            <p className="mt-8 text-xs text-textSoft">
               {content.footer}{' '}
-              <span className="font-display font-medium text-white/80">{content.senderName}</span>
+              <span className="font-display font-semibold text-white">{content.senderName}</span>
             </p>
-            <p className="mt-1.5 text-[10px] text-white/35">{content.stickerCredit}</p>
+            <p className="mt-1.5 text-[10px] text-white/55">{content.stickerCredit}</p>
           </motion.div>
 
           {/* Escaped Dodger Button floating cleanly inside viewport above the backdrop */}
@@ -385,8 +391,8 @@ export default function FinaleOverlay({ open, onClose }: Props) {
                   ? { duration: 0 }
                   : { type: 'spring', stiffness: 700, damping: 28, mass: 0.55 }
               }
-              style={{ transformOrigin: 'top left' }}
-              className="btn-ghost glass-strong fixed left-0 top-0 z-[90] max-w-[calc(100vw-32px)] select-none whitespace-nowrap px-4 text-sm shadow-[0_12px_32px_rgba(0,0,0,0.6)] backdrop-blur-md"
+              style={{ transformOrigin: 'top left', background: 'var(--navy-modal)' }}
+              className="btn-ghost fixed left-0 top-0 z-[90] max-w-[calc(100vw-32px)] select-none whitespace-nowrap px-4 text-sm"
             >
               {noLabel}
             </motion.button>

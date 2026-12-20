@@ -1,8 +1,8 @@
 import confetti from 'canvas-confetti'
 
-const GOLD = ['#ffd166', '#ffe29a', '#fff4d6', '#f5b942', '#ffffff']
-const LOVE = ['#ff4d6d', '#ff8fab', '#ffd166', '#ffc2d1', '#ffffff']
-const FESTIVE = ['#dc2626', '#ef4444', '#ff4d6d', '#ffd166', '#ffe29a', '#f59e0b', '#ffffff']
+const GOLD = ['#ffd166', '#ffe699', '#eef3f6', '#ff8a5b', '#ffffff']
+const LOVE = ['#ff8a5b', '#ffd166', '#9fc6e6', '#2f8a9a', '#ffffff']
+const FESTIVE = ['#d6453d', '#ff8a5b', '#ffd166', '#ffe699', '#9fc6e6', '#ffffff']
 
 let heart: confetti.Shape | null = null
 function heartShape() {

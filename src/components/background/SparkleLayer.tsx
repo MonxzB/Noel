@@ -16,7 +16,7 @@ interface P {
   rot: number
 }
 
-const DEFAULT = ['#ffd166', '#ff8fab', '#ffffff', '#2dd4a7', '#ff4d6d']
+const DEFAULT = ['#ffd166', '#e6e9f2', '#ffffff', '#9fc6e6', '#2f8a9a']
 
 /** Tap/click sparkle bursts + desktop cursor sparkle trail. */
 export default function SparkleLayer() {

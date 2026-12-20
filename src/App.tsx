@@ -47,7 +47,7 @@ function AppContent() {
 
   return (
     <MotionConfig reducedMotion={reduceMotion ? 'always' : 'user'}>
-      <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#5a0a2a]">
+      <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-skyDarkTop">
         <SparkleLayer />
 
         <AnimatePresence>{!entered && <Gate />}</AnimatePresence>
