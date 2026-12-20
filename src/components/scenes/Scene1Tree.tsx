@@ -169,6 +169,24 @@ export default function Scene1Tree({ active, onNext }: Props) {
     closeTimersRef.current.push(t1)
   }
 
+  // Auto-close the card 9s after it opens (same as tapping the card), then auto-advance to Scene 2
+  const closeCardRef = useRef(closeCard)
+  closeCardRef.current = closeCard
+  useEffect(() => {
+    if (cardModal !== 'open' || transitioningOut) return
+    let elapsed = 0
+    const step = 250
+    const id = window.setInterval(() => {
+      if (document.hidden) return
+      elapsed += step
+      if (elapsed >= 9000) {
+        window.clearInterval(id)
+        closeCardRef.current()
+      }
+    }, step)
+    return () => window.clearInterval(id)
+  }, [cardModal, transitioningOut])
+
   const isZoomed = cardModal !== 'none'
   const cardVisibleOnTree = showTreeCard && cardModal === 'none'
 

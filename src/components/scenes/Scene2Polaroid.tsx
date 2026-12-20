@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { content } from '../../content'
 import { useApp } from '../../context/AppContext'
 import { pointer, requestGyroPermission, tickPointer } from '../../lib/pointer'
+import { scrollToEl } from '../../lib/scroll'
 import Background from '../background/Background'
 import PhotoArtwork from './PhotoArtwork'
 
@@ -42,6 +43,12 @@ function wireY(t: number, sag: number) {
   return mt * mt * 14 + 2 * mt * t * sag + t * t * 14
 }
 
+/** Snappy natural Vietnamese reading time: ~0.85s fly-in + 3D flip + ~2.0–3.2s reading (~2.85–4.05s total). */
+function calcReadDurationMs(caption: string) {
+  const readMs = Math.max(2000, Math.min(3200, 1350 + caption.length * 26))
+  return 850 + readMs
+}
+
 /** Wooden clothespin holding a polaroid on the fairy wire. */
 function WoodenPin() {
   return (
@@ -70,7 +77,6 @@ function FairyStringBand({ cfg, photos, selectedId, windRef, onSelect, reduceMot
   const [revealed, setRevealed] = useState(false)
   const [developed, setDeveloped] = useState(false)
 
-  // Track viewport visibility: reveal once on first entry, pause animations whenever outside viewport
   useEffect(() => {
     const el = bandRef.current
     if (!el || typeof IntersectionObserver === 'undefined') {
@@ -92,7 +98,6 @@ function FairyStringBand({ cfg, photos, selectedId, windRef, onSelect, reduceMot
     return () => io.disconnect()
   }, [])
 
-  // Trigger Polaroid "developing" transition right after drop-in starts
   useEffect(() => {
     if (!revealed) return
     if (reduceMotion) {
@@ -103,7 +108,6 @@ function FairyStringBand({ cfg, photos, selectedId, windRef, onSelect, reduceMot
     return () => window.clearTimeout(id)
   }, [revealed, reduceMotion])
 
-  // Subtle depth-based scroll parallax
   const { scrollYProgress } = useScroll({
     target: bandRef,
     offset: ['start end', 'end start'],
@@ -114,7 +118,6 @@ function FairyStringBand({ cfg, photos, selectedId, windRef, onSelect, reduceMot
     reduceMotion ? [0, 0] : cfg.parallaxRange,
   )
 
-  // Pendulum + Wind + Gyroscope RAF loop (only active when this string is in viewport!)
   const swingEls = useRef<(HTMLButtonElement | null)[]>([])
   const physRef = useRef<{ angle: number; vel: number; lastWindTs: number }[]>([])
 
@@ -144,7 +147,6 @@ function FairyStringBand({ cfg, photos, selectedId, windRef, onSelect, reduceMot
         const st = physRef.current[i]
         if (!el || !st) continue
 
-        // Apply directional wind gust impulse if pointer/swipe moved near this polaroid
         if (w.ts !== st.lastWindTs && Math.abs(w.vx) > 0.8) {
           const rect = el.getBoundingClientRect()
           const cx = rect.left + rect.width / 2
@@ -157,7 +159,6 @@ function FairyStringBand({ cfg, photos, selectedId, windRef, onSelect, reduceMot
           st.lastWindTs = w.ts
         }
 
-        // Spring-damped pendulum restoration for wind displacement
         const stiffness = 18
         const damping = 3.2
         const acc = -stiffness * st.angle - damping * st.vel
@@ -165,7 +166,6 @@ function FairyStringBand({ cfg, photos, selectedId, windRef, onSelect, reduceMot
         st.angle += st.vel * dt
         st.angle = Math.max(-18, Math.min(18, st.angle))
 
-        // Base natural pendulum sway (±2.4° to ±3.8°, unique phase per photo)
         const base = photos[i].tilt
         const amp = 2.4 + ((i + cfg.id) % 3) * 0.65
         const freq = 1.25 + ((i * 3 + cfg.id) % 4) * 0.16
@@ -183,7 +183,6 @@ function FairyStringBand({ cfg, photos, selectedId, windRef, onSelect, reduceMot
     return () => cancelAnimationFrame(raf)
   }, [inView, reduceMotion, selectedId, photos, cfg.id, windRef])
 
-  // Evenly spaced horizontal attachment points along the sagging wire
   const count = photos.length
   const margin = count <= 3 ? 0.17 : count === 4 ? 0.14 : 0.11
   const positions = photos.map((_, i) =>
@@ -200,7 +199,6 @@ function FairyStringBand({ cfg, photos, selectedId, windRef, onSelect, reduceMot
     [cfg.sag],
   )
 
-  // Card dimensions scale cleanly with depth & viewport
   const cardWidthClass =
     count <= 3
       ? 'w-[96px] sm:w-[144px]'
@@ -238,21 +236,18 @@ function FairyStringBand({ cfg, photos, selectedId, windRef, onSelect, reduceMot
                 </feMerge>
               </filter>
             </defs>
-            {/* Cool navy wire */}
             <path
               d={`M 0,14 Q 500,${cfg.sag} 1000,14`}
               fill="none"
               stroke="rgba(14, 31, 69, 0.58)"
               strokeWidth="2.4"
             />
-            {/* Delicate golden copper highlight wire */}
             <path
               d={`M 0,14 Q 500,${cfg.sag} 1000,14`}
               fill="none"
               stroke="rgba(255, 209, 102, 0.52)"
               strokeWidth="1.1"
             />
-            {/* Warm golden fairy bulbs lighting up left-to-right then twinkling in a wave */}
             {bulbs.map((b, bi) => (
               <g
                 key={bi}
@@ -284,7 +279,7 @@ function FairyStringBand({ cfg, photos, selectedId, windRef, onSelect, reduceMot
             ))}
           </svg>
 
-          {/* Clipped Polaroids anchored directly along the wire curve */}
+          {/* Clipped Polaroids anchored along the wire curve */}
           {photos.map((photo, pi) => {
             const t = positions[pi]
             const topPct = (wireY(t, cfg.sag) / 120) * 100
@@ -335,7 +330,6 @@ function FairyStringBand({ cfg, photos, selectedId, windRef, onSelect, reduceMot
                   >
                     <WoodenPin />
 
-                    {/* 4:5 Photo frame with Polaroid "developing" veil (white monochrome -> rich color ~1s) */}
                     <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[2px] bg-navy/15">
                       <div
                         className="h-full w-full transition-[filter] duration-1000 ease-out"
@@ -350,7 +344,6 @@ function FairyStringBand({ cfg, photos, selectedId, windRef, onSelect, reduceMot
                           fallbackTheme={photo.fallbackTheme}
                         />
                       </div>
-                      {/* White developing haze fades out cleanly via opacity */}
                       <span
                         className="pointer-events-none absolute inset-0 bg-snow transition-opacity duration-1000 ease-out"
                         style={{
@@ -374,19 +367,27 @@ function FairyStringBand({ cfg, photos, selectedId, windRef, onSelect, reduceMot
           })}
         </div>
 
-        {/* Vertical spacing reserve below the wire for hanging 4:5 polaroid height */}
         <div className="h-[172px] sm:h-[240px] lg:h-[268px]" aria-hidden="true" />
       </div>
     </motion.div>
   )
 }
 
-/** Lightbox when tapping a Polaroid: flies to center, zooms, and flips 3D to cream-paper back with caption. */
-function PolaroidInspectModal({ photo, onClose }: { photo: HangingPhoto; onClose: () => void }) {
+/** Lightbox when a Polaroid opens: flies to center, zooms, and flips 3D to cream-paper back with caption. */
+function PolaroidInspectModal({
+  photo,
+  onClose,
+  autoDurationMs,
+}: {
+  photo: HangingPhoto
+  onClose: () => void
+  autoDurationMs: number | null
+}) {
   const { reduceMotion } = useApp()
   const [flipped, setFlipped] = useState(false)
 
   useEffect(() => {
+    setFlipped(false)
     const id = window.setTimeout(() => setFlipped(true), reduceMotion ? 40 : 340)
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
@@ -396,7 +397,7 @@ function PolaroidInspectModal({ photo, onClose }: { photo: HangingPhoto; onClose
       window.clearTimeout(id)
       window.removeEventListener('keydown', onKey)
     }
-  }, [reduceMotion, onClose])
+  }, [photo.id, reduceMotion, onClose])
 
   if (typeof document === 'undefined') return null
 
@@ -412,7 +413,6 @@ function PolaroidInspectModal({ photo, onClose }: { photo: HangingPhoto; onClose
       aria-modal="true"
       aria-label={photo.caption}
     >
-      {/* 3D Flipping Polaroid */}
       <motion.div
         className="relative w-[80vw] max-w-[330px] cursor-pointer select-none sm:max-w-[360px]"
         style={{ perspective: '1200px' }}
@@ -430,7 +430,7 @@ function PolaroidInspectModal({ photo, onClose }: { photo: HangingPhoto; onClose
           animate={{ rotateY: flipped ? 180 : 0 }}
           transition={{ duration: reduceMotion ? 0.15 : 0.78, ease: [0.32, 0.72, 0, 1] }}
         >
-          {/* FRONT: Crisp enlarged 4:5 Polaroid photo */}
+          {/* FRONT */}
           <div
             className="backface-hidden absolute inset-0 flex flex-col rounded-md bg-white p-3.5 pb-8 sm:p-4 sm:pb-10"
             style={{ boxShadow: 'var(--shadow)' }}
@@ -450,9 +450,9 @@ function PolaroidInspectModal({ photo, onClose }: { photo: HangingPhoto; onClose
             </p>
           </div>
 
-          {/* BACK: Warm cream paper with blue-toned border & navy ink */}
+          {/* BACK */}
           <div
-            className="backface-hidden absolute inset-0 flex flex-col justify-between rounded-md p-6 text-center sm:p-7"
+            className="backface-hidden absolute inset-0 flex flex-col justify-between overflow-hidden rounded-md p-6 text-center sm:p-7"
             style={{
               transform: 'rotateY(180deg)',
               background: 'linear-gradient(145deg, var(--paper-top) 0%, var(--paper-bottom) 100%)',
@@ -482,6 +482,26 @@ function PolaroidInspectModal({ photo, onClose }: { photo: HangingPhoto; onClose
             >
               Chạm ảnh để lật mặt trước • Chạm ra ngoài để treo lại lên dây
             </div>
+
+            {/* Subtle reading-time progress indicator during Auto-Tour */}
+            {autoDurationMs !== null && (
+              <div
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-1 overflow-hidden bg-navy/10"
+                aria-hidden="true"
+              >
+                <motion.div
+                  key={photo.id}
+                  className="h-full origin-left bg-teal"
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{
+                    duration: Math.max(1, (autoDurationMs - 700) / 1000),
+                    delay: 0.65,
+                    ease: 'linear',
+                  }}
+                />
+              </div>
+            )}
           </div>
         </motion.div>
       </motion.div>
@@ -493,9 +513,17 @@ function PolaroidInspectModal({ photo, onClose }: { photo: HangingPhoto; onClose
 export default function Scene2Polaroid({ onNext }: Props) {
   const { reduceMotion } = useApp()
   const [selected, setSelected] = useState<HangingPhoto | null>(null)
+  const [autoOpenMs, setAutoOpenMs] = useState<number | null>(null)
+  const [autoTour, setAutoTour] = useState(() => !reduceMotion)
+  const [tourIdx, setTourIdx] = useState(0)
+  const [tourDone, setTourDone] = useState(false)
   const [atBottom, setAtBottom] = useState(false)
   const [countdown, setCountdown] = useState<number | null>(null)
+
   const bottomRef = useRef<HTMLDivElement>(null)
+  const stringRefs = useRef<(HTMLDivElement | null)[]>([])
+  const tourIdxRef = useRef(0)
+  const lastStringRef = useRef(-1)
   const advancedRef = useRef(false)
 
   const goNext = useCallback(() => {
@@ -503,6 +531,23 @@ export default function Scene2Polaroid({ onNext }: Props) {
     advancedRef.current = true
     onNext()
   }, [onNext])
+
+  const pauseTour = useCallback(() => {
+    setAutoTour(false)
+    setAutoOpenMs(null)
+  }, [])
+
+  const handleManualSelect = useCallback((photo: HangingPhoto) => {
+    setAutoTour(false)
+    setAutoOpenMs(null)
+    setSelected(photo)
+  }, [])
+
+  const handleModalClose = useCallback(() => {
+    setAutoTour(false)
+    setAutoOpenMs(null)
+    setSelected(null)
+  }, [])
 
   const [perString, setPerString] = useState(() => {
     if (typeof window === 'undefined') return 4
@@ -594,6 +639,99 @@ export default function Scene2Polaroid({ onNext }: Props) {
     })
   }, [perString])
 
+  // Ordered tour across all 12 unique photos with their string index
+  const tourList = useMemo(() => {
+    const seen = new Set<string>()
+    const items: { photo: HangingPhoto; stringIdx: number }[] = []
+    stringGroups.forEach((group, stringIdx) => {
+      group.photos.forEach((photo) => {
+        if (!seen.has(photo.src)) {
+          seen.add(photo.src)
+          items.push({ photo, stringIdx })
+        }
+      })
+    })
+    return items
+  }, [stringGroups])
+
+  // Pause auto-tour gracefully if user scrolls manually via wheel or touch
+  useEffect(() => {
+    if (!autoTour) return
+    const onUserScroll = () => pauseTour()
+    window.addEventListener('wheel', onUserScroll, { passive: true })
+    window.addEventListener('touchmove', onUserScroll, { passive: true })
+    return () => {
+      window.removeEventListener('wheel', onUserScroll)
+      window.removeEventListener('touchmove', onUserScroll)
+    }
+  }, [autoTour, pauseTour])
+
+  // Automated Guided Polaroid Tour with natural reading time per caption
+  useEffect(() => {
+    if (!autoTour || tourDone || tourList.length === 0) return
+    let cancelled = false
+
+    const waitVisible = (ms: number) =>
+      new Promise<void>((resolve) => {
+        let elapsed = 0
+        const step = 120
+        const tick = () => {
+          if (cancelled) return resolve()
+          if (!document.hidden) elapsed += step
+          if (elapsed >= ms) return resolve()
+          window.setTimeout(tick, step)
+        }
+        window.setTimeout(tick, step)
+      })
+
+    const run = async () => {
+      if (tourIdxRef.current === 0 && lastStringRef.current === -1) {
+        await waitVisible(1400)
+        if (cancelled) return
+      }
+
+      for (let i = tourIdxRef.current; i < tourList.length; i++) {
+        if (cancelled) return
+        const { photo, stringIdx } = tourList[i]
+        setTourIdx(i)
+        tourIdxRef.current = i
+
+        if (stringIdx !== lastStringRef.current) {
+          const prevStr = lastStringRef.current
+          lastStringRef.current = stringIdx
+          if (prevStr !== -1 || stringIdx > 0) {
+            scrollToEl(stringRefs.current[stringIdx], -104)
+            await waitVisible(1250)
+            if (cancelled) return
+          }
+        }
+
+        const openMs = calcReadDurationMs(photo.caption)
+        setSelected(photo)
+        setAutoOpenMs(openMs)
+        await waitVisible(openMs)
+        if (cancelled) return
+
+        setSelected(null)
+        setAutoOpenMs(null)
+        tourIdxRef.current = i + 1
+        setTourIdx(i + 1)
+
+        await waitVisible(650)
+        if (cancelled) return
+      }
+
+      setTourDone(true)
+      setAutoTour(false)
+      goNext()
+    }
+
+    void run()
+    return () => {
+      cancelled = true
+    }
+  }, [autoTour, tourDone, tourList, goNext])
+
   return (
     <section
       onPointerMove={handlePointerMove}
@@ -632,17 +770,22 @@ export default function Scene2Polaroid({ onNext }: Props) {
         </div>
 
         {stringGroups.map(({ cfg, photos }, idx) => (
-          <div key={cfg.id} className="w-full">
+          <div
+            key={cfg.id}
+            ref={(el) => {
+              stringRefs.current[idx] = el
+            }}
+            className="w-full"
+          >
             <FairyStringBand
               cfg={cfg}
               photos={photos}
               selectedId={selected?.id ?? null}
               windRef={windRef}
-              onSelect={setSelected}
+              onSelect={handleManualSelect}
               reduceMotion={reduceMotion}
             />
 
-            {/* Handwritten script line on frosted dark-navy glass pill (guaranteed >= 4.5:1 contrast over bright horizon) */}
             {idx < content.scene2.interludes.length && (
               <motion.div
                 className="mx-auto my-4 flex max-w-2xl justify-center px-4 sm:my-7"
@@ -723,9 +866,44 @@ export default function Scene2Polaroid({ onNext }: Props) {
         )}
       </div>
 
+      {/* Subtle Auto-Tour Pause / Resume pill (bottom-left, hides once all 12 photos shown) */}
+      {!tourDone && (
+        <button
+          type="button"
+          onClick={() => {
+            if (autoTour) {
+              pauseTour()
+            } else {
+              setSelected(null)
+              setAutoTour(true)
+            }
+          }}
+          style={{
+            left: 'max(0.75rem, var(--safe-left))',
+            bottom: 'max(0.75rem, var(--safe-bottom))',
+          }}
+          className="chip fixed z-40 min-h-[44px] cursor-pointer px-4 py-2 text-xs font-medium text-white shadow-glass transition-transform hover:scale-[1.03] active:scale-95"
+          aria-pressed={autoTour}
+          aria-label={autoTour ? 'Tạm dừng tự động mở ảnh' : 'Tiếp tục tự động mở ảnh'}
+        >
+          <span aria-hidden="true">{autoTour ? '⏸' : '▶'}</span>
+          <span className="tabular">
+            {autoTour
+              ? `Đang tự mở ảnh (${Math.min(tourIdx + 1, tourList.length)}/${tourList.length})`
+              : `Tự xem tiếp (${Math.min(tourIdx + 1, tourList.length)}/${tourList.length})`}
+          </span>
+        </button>
+      )}
+
       {/* Detached & 3D-Flipped Polaroid Lightbox */}
       <AnimatePresence>
-        {selected && <PolaroidInspectModal photo={selected} onClose={() => setSelected(null)} />}
+        {selected && (
+          <PolaroidInspectModal
+            photo={selected}
+            onClose={handleModalClose}
+            autoDurationMs={autoOpenMs}
+          />
+        )}
       </AnimatePresence>
     </section>
   )

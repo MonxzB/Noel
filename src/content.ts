@@ -60,15 +60,14 @@ export const content = {
     youtubeId: 's2eFSQUJ1-M',
     src: '/audio/christmas.mp3',
     volume: 0.22,
-    /** Khi không phát được YouTube hoặc thiếu file nhạc, phát giai điệu hộp nhạc "Silent Night" tự tổng hợp. */
-    fallbackMusicBox: true,
+    fallbackMusicBox: false,
   },
 
   // ---------- Cổng mở đầu ----------
   gate: {
     line: 'Có một món quà đang chờ',
     hint: 'Bật âm thanh lên một chút nhé 🔊',
-    button: 'Connect Heart',
+    button: 'Nhận quà 🎁',
   },
 
   // ---------- Assets trang trí (public/assets & public/images) ----------
@@ -157,7 +156,7 @@ export const content = {
     letterParagraphs: [
       'Cảm ơn em vì thời gian qua đã trò chuyện và làm những ngày của anh vui hơn.',
       'Anh không giỏi nói lời hoa mỹ nên làm trang web nhỏ này như một lời chúc Giáng sinh.',
-      'Mong em có một mùa Noel nhẹ nhàng, nhiều niềm vui và đủ ấm.',
+      'Mong em có một mùa Noel nhẹ nhàng, nhiều niềm vui và ấm áp bên gia đình và người thương nha ạ😊😍',
     ],
     letterSignOffPrefix: 'Merry Christmas! 🎄 —',
     cardTapCloseHint: 'Chạm vào thiệp để đóng lại',
@@ -171,7 +170,7 @@ export const content = {
     polaroidCaption: 'Merry Christmas',
     nextAriaLabel: 'Sang thiên hà ảnh 3D',
     interludes: [
-      'Vài khung hình mùa Đông anh muốn được ở bên em trong tương lai',
+      'Vài khung hình mùa Đông... anh muốn được ở bên em',
       'Trời cuối năm se lạnh rồi, mong em có vài buổi tối thật thảnh thơi ✨',
       'Cảm ơn em vì thời gian qua đã trò chuyện cùng anh 🎄',
     ],
@@ -425,13 +424,15 @@ export const content = {
       paradeIntervalMs: [10000, 15000] as [number, number],
       balloonIntervalMs: [23000, 27000] as [number, number],
     },
+    /** Tự động mở modal "Một điều nữa" sau khoảng thời gian này (ms) ở Cảnh 3. */
+    autoOpenFinaleMs: 16000,
   },
 
   // ---------- Finale Overlay ----------
   finale: {
     badge: 'Một lời mời nhỏ',
     triggerButton: 'Một điều nữa 💌',
-    question: 'Noel này, anh mời em một ly cà phê nhé?',
+    question: 'Anh có kế hoạch đón năm mới, còn thiếu mỗi em thôi - 31/12 này em đi chơi với anh nhaaaa ạ!!!!',
     yesButton: 'Đồng ý ☕',
     thinkButton: 'Để em suy nghĩ thêm',
     yesMessage: 'Hẹn em nhé! Nhắn cho anh nha',

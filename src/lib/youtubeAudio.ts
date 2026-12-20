@@ -1,6 +1,8 @@
 /**
- * Lightweight wrapper around the official YouTube IFrame Player API
- * for background music playback with automatic looping & clean fallback.
+ * Official YouTube IFrame Player API wrapper for background music:
+ * - Uses official `new YT.Player(div, { videoId, ... })` so `onReady` & `onStateChange` always fire reliably
+ * - Keeps layout box 200x200 for YouTube embed policy while clipping visually (`clip-path: inset(100%)`) so zero dark rectangle ever renders
+ * - Loops seamlessly and syncs cleanly with Connect Heart & Controls toggle
  */
 
 interface YTPlayer {
@@ -10,6 +12,8 @@ interface YTPlayer {
   seekTo: (seconds: number, allowSeekAhead?: boolean) => void
   setVolume: (volume: number) => void
   unMute: () => void
+  getPlayerState: () => number
+  getIframe: () => HTMLIFrameElement
   destroy: () => void
 }
 
@@ -28,11 +32,6 @@ interface YTNamespace {
       }
     }
   ) => YTPlayer
-  PlayerState: {
-    ENDED: number
-    PLAYING: number
-    PAUSED: number
-  }
 }
 
 declare global {
@@ -70,7 +69,7 @@ function loadYouTubeApi(): Promise<YTNamespace> {
     const prevReady = window.onYouTubeIframeAPIReady
     const timeout = window.setTimeout(() => {
       reject(new Error('YouTube IFrame API load timeout'))
-    }, 8000)
+    }, 12000)
 
     window.onYouTubeIframeAPIReady = () => {
       window.clearTimeout(timeout)
@@ -116,41 +115,54 @@ export function createYouTubeAudio(
   const videoId = extractYouTubeId(videoIdOrUrl)
   if (!videoId || typeof document === 'undefined') return null
 
+  const volInt = Math.max(0, Math.min(100, Math.round(volume01 * 100)))
   let player: YTPlayer | null = null
   let ready = false
   let failed = false
   let destroyed = false
   let pendingPlay = false
-  let startWatchdog: number | null = null
 
-  // Hidden off-screen host (kept rendered — not display:none — so browsers allow audio playback)
+  // Keep 200x200 layout box for YouTube embed policy, positioned off-screen so zero OOPIF surface is visible
   const host = document.createElement('div')
   host.setAttribute('aria-hidden', 'true')
+  host.dataset.ytHost = videoId
+  host.dataset.ytState = 'init'
   host.style.cssText =
     'position:fixed;left:-9999px;top:-9999px;width:200px;height:200px;opacity:0;pointer-events:none;overflow:hidden;'
-  const target = document.createElement('div')
-  host.appendChild(target)
+  const mount = document.createElement('div')
+  host.appendChild(mount)
   document.body.appendChild(host)
-
-  const clearWatchdog = () => {
-    if (startWatchdog !== null) {
-      window.clearTimeout(startWatchdog)
-      startWatchdog = null
-    }
-  }
 
   const triggerFail = (code?: number) => {
     if (failed || destroyed) return
     failed = true
     pendingPlay = false
-    clearWatchdog()
+    host.dataset.ytState = `error:${code ?? 'unknown'}`
+    try {
+      player?.pauseVideo()
+    } catch {
+      // ignore
+    }
     callbacks.onError?.(code)
+  }
+
+  const doPlay = () => {
+    if (!ready || !player) return
+    try {
+      player.setVolume(volInt)
+      player.unMute()
+      player.playVideo()
+      host.dataset.ytState = 'play-called'
+    } catch {
+      triggerFail(-2)
+    }
   }
 
   loadYouTubeApi()
     .then((YT) => {
       if (destroyed) return
-      player = new YT.Player(target, {
+      host.dataset.ytState = 'api-loaded'
+      player = new YT.Player(mount, {
         width: 200,
         height: 200,
         videoId,
@@ -171,35 +183,35 @@ export function createYouTubeAudio(
           onReady: () => {
             if (destroyed || !player) return
             ready = true
+            host.dataset.ytState = 'ready'
             try {
-              player.setVolume(Math.max(0, Math.min(100, Math.round(volume01 * 100))))
+              const iframe = player.getIframe?.()
+              if (iframe) {
+                iframe.allow = 'autoplay; encrypted-media; picture-in-picture'
+                iframe.referrerPolicy = 'strict-origin-when-cross-origin'
+              }
+              player.setVolume(volInt)
             } catch {
               // ignore
             }
             if (pendingPlay) {
               pendingPlay = false
-              try {
-                player.unMute()
-                player.playVideo()
-              } catch {
-                triggerFail()
-              }
+              doPlay()
             }
           },
           onStateChange: (e) => {
             if (destroyed || !player) return
+            host.dataset.ytState = `state:${e.data}`
             if (e.data === 1) {
               // PLAYING
-              clearWatchdog()
+              try {
+                player.setVolume(volInt)
+              } catch {
+                // ignore
+              }
               callbacks.onPlaying?.()
-            } else if (e.data === 3 && startWatchdog !== null) {
-              // BUFFERING -> extend timeout so slower connections finish buffering
-              clearWatchdog()
-              startWatchdog = window.setTimeout(() => {
-                if (!destroyed && !failed) triggerFail(-1)
-              }, 6000)
             } else if (e.data === 0) {
-              // ENDED -> seamless loop backup
+              // ENDED -> seamless loop
               try {
                 player.seekTo(0, true)
                 player.playVideo()
@@ -209,42 +221,28 @@ export function createYouTubeAudio(
             }
           },
           onError: (e) => {
-            // 101 / 150 = embed disabled by owner; 100 = not found; 2/5 = playback error
+            console.warn('[YouTubeAudio] onError code:', e.data)
             triggerFail(e.data)
           },
         },
       })
     })
     .catch(() => {
-      triggerFail()
+      triggerFail(-3)
     })
 
   return {
     play: () => {
       if (destroyed || failed) return
-      clearWatchdog()
-      // If YouTube doesn't start playing within 4.5s (blocked network / embed restriction), fall back cleanly
-      startWatchdog = window.setTimeout(() => {
-        if (!destroyed && !failed) {
-          triggerFail(-1)
-        }
-      }, 4500)
-
       if (ready && player) {
-        try {
-          player.setVolume(Math.max(0, Math.min(100, Math.round(volume01 * 100))))
-          player.unMute()
-          player.playVideo()
-        } catch {
-          triggerFail()
-        }
+        doPlay()
       } else {
         pendingPlay = true
+        host.dataset.ytState = 'pending-play'
       }
     },
     pause: () => {
       pendingPlay = false
-      clearWatchdog()
       if (ready && player) {
         try {
           player.pauseVideo()
@@ -257,7 +255,6 @@ export function createYouTubeAudio(
     hasFailed: () => failed,
     destroy: () => {
       destroyed = true
-      clearWatchdog()
       try {
         player?.destroy()
       } catch {

@@ -360,10 +360,32 @@ export default function Scene3Galaxy() {
     return () => window.removeEventListener('resize', onResize)
   }, [])
 
-  // Unlock "Một điều nữa 💌" after >= 3 tapped stickers OR ~20s
+  const bubbleActiveRef = useRef(false)
+  bubbleActiveRef.current = bubble !== null
+  const autoOpenedRef = useRef(false)
+
+  // Show "Một điều nữa 💌" pill after ~9s (or >= 3 taps), and auto-open the Finale modal after ~16s
   useEffect(() => {
-    const id = window.setTimeout(() => setTimerReady(true), 20000)
-    return () => window.clearTimeout(id)
+    const pillTimer = window.setTimeout(() => setTimerReady(true), 9000)
+
+    const targetMs = content.scene3.autoOpenFinaleMs ?? 16000
+    let elapsed = 0
+    const step = 250
+    const interval = window.setInterval(() => {
+      if (autoOpenedRef.current || document.hidden) return
+      elapsed += step
+      if (elapsed >= targetMs && !bubbleActiveRef.current) {
+        autoOpenedRef.current = true
+        setTimerReady(true)
+        setFinaleOpen(true)
+        window.clearInterval(interval)
+      }
+    }, step)
+
+    return () => {
+      window.clearTimeout(pillTimer)
+      window.clearInterval(interval)
+    }
   }, [])
   const showFinaleTrigger = timerReady || tapCount >= 3
 
