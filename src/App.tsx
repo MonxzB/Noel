@@ -1,7 +1,9 @@
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import CalculatorIntro from './components/CalculatorIntro'
 import Controls from './components/Controls'
 import Gate from './components/Gate'
+import { TwoLayerSnowCanvas } from './components/background/Background'
 import SparkleLayer from './components/background/SparkleLayer'
 import Scene1Tree from './components/scenes/Scene1Tree'
 import Scene2Polaroid from './components/scenes/Scene2Polaroid'
@@ -18,6 +20,8 @@ export type SceneId = 1 | 2 | 3
 function AppContent() {
   const { entered, reduceMotion } = useApp()
   const [scene, setScene] = useState<SceneId>(1)
+  // Flow: intro -> gate (Connect Heart, unlocks audio) -> Scene 1 -> Scene 2 -> Scene 3 -> Finale
+  const [introState, setIntroState] = useState<'active' | 'exiting' | 'done'>('active')
 
   useEffect(() => {
     startPointer()
@@ -36,6 +40,14 @@ function AppContent() {
     return () => lockScroll(false)
   }, [entered, scene, reduceMotion])
 
+  const handleIntroStartExit = useCallback(() => {
+    setIntroState((s) => (s === 'done' ? 'done' : 'exiting'))
+  }, [])
+
+  const handleIntroComplete = useCallback(() => {
+    setIntroState('done')
+  }, [])
+
   const goTo = (next: SceneId) => {
     window.scrollTo(0, 0)
     setScene(next)
@@ -45,12 +57,32 @@ function AppContent() {
     ? { duration: 0.18 }
     : { duration: 0.6, ease: [0.4, 0, 0.2, 1] as const }
 
+  const showGate = !entered && introState !== 'active'
+
   return (
     <MotionConfig reducedMotion={reduceMotion ? 'always' : 'user'}>
       <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-skyDarkTop">
         <SparkleLayer />
 
-        <AnimatePresence>{!entered && <Gate />}</AnimatePresence>
+        {/* Persistent Gate behind Intro during crossfade (uses shared seamless snow canvas!) */}
+        <AnimatePresence>
+          {showGate && <Gate key="gate" showSnow={false} />}
+        </AnimatePresence>
+
+        {/* Glass & Ice Auto-Typing Calculator Intro */}
+        {!entered && introState !== 'done' && (
+          <CalculatorIntro
+            onStartExit={handleIntroStartExit}
+            onComplete={handleIntroComplete}
+          />
+        )}
+
+        {/* Single persistent 2-layer falling snow canvas spanning Intro -> Gate with ZERO reset */}
+        {!entered && (
+          <div className="pointer-events-none fixed inset-0 z-[86]" aria-hidden="true">
+            <TwoLayerSnowCanvas reduceMotion={reduceMotion} />
+          </div>
+        )}
 
         {entered && <Controls />}
 

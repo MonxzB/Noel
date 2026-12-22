@@ -269,122 +269,157 @@ export default function FinaleOverlay({ open, onClose }: Props) {
           aria-labelledby="finale-modal-question"
         >
           <motion.div
-            className="glass-navy relative w-full max-w-lg overflow-hidden px-6 py-9 text-center sm:px-10 sm:py-11"
+            className="glass-navy relative w-full max-w-lg overflow-hidden px-6 py-8 text-center sm:px-10 sm:py-10"
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.92, y: 14 }}
             transition={{ type: 'spring', stiffness: 320, damping: 26 }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="chip mx-auto mb-5">
-              <span
-                className="h-2 w-2 rounded-full bg-gold"
-                style={{ boxShadow: '0 0 8px var(--gold)' }}
-              />
-              <span className="heading-eyebrow text-[11px] font-semibold tracking-[0.26em]">
-                {content.finale.badge}
-              </span>
-            </div>
+            {/* Dreamy blurred Ghibli art backdrop (firefly night forest -> rooftop sunset on Yes) */}
+            <img
+              src={answer === 'yes' ? content.ghibli.acceptedCard : content.ghibli.modalBackdrop}
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-[0.26] blur-[2px] transition-opacity duration-700"
+            />
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(14, 31, 69, 0.72) 0%, rgba(14, 31, 69, 0.84) 60%, rgba(14, 31, 69, 0.92) 100%)',
+              }}
+              aria-hidden="true"
+            />
 
-            <h2
-              id="finale-modal-question"
-              className="font-hand text-4xl font-bold leading-snug text-white sm:text-5xl"
-            >
-              {content.finale.question}
-            </h2>
+            <div className="relative z-10">
+              {/* Cute Chibi Noel Avatar Ring */}
+              <div className="mx-auto mb-3.5 h-16 w-16 overflow-hidden rounded-full border-2 border-gold/85 bg-white/15 shadow-[0_0_24px_rgba(255,209,102,0.42)] sm:h-[72px] sm:w-[72px]">
+                <img
+                  src={content.ghibli.chibiAvatar}
+                  alt="Chibi Noel"
+                  className="h-full w-full object-cover object-top"
+                />
+              </div>
 
-            <AnimatePresence mode="wait">
-              {answer === 'none' && (
-                <motion.div
-                  key="buttons"
-                  className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <motion.button
-                    ref={yesRef}
-                    type="button"
-                    onClick={handleYes}
-                    animate={{ scale: yesScale }}
-                    transition={
-                      reduceMotion
-                        ? { duration: 0 }
-                        : { type: 'spring', stiffness: 360, damping: 20 }
-                    }
-                    style={{
-                      animation: reduceMotion ? undefined : 'yes-breath-glow 2.4s ease-in-out infinite',
-                    }}
-                    className="btn-warm relative z-10 w-full max-w-[240px] sm:w-auto sm:min-w-[190px]"
+              <div className="chip mx-auto mb-4">
+                <span
+                  className="h-2 w-2 rounded-full bg-gold"
+                  style={{ boxShadow: '0 0 8px var(--gold)' }}
+                />
+                <span className="heading-eyebrow text-[11px] font-semibold tracking-[0.26em]">
+                  {content.finale.badge}
+                </span>
+              </div>
+
+              <h2
+                id="finale-modal-question"
+                className="font-hand text-3xl font-bold leading-snug text-white sm:text-[42px]"
+              >
+                {content.finale.question}
+              </h2>
+
+              <AnimatePresence mode="wait">
+                {answer === 'none' && (
+                  <motion.div
+                    key="buttons"
+                    className="mt-7 flex flex-col items-center justify-center gap-4 sm:flex-row"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.3 }}
                   >
-                    {content.finale.yesButton}
-                  </motion.button>
-
-                  {!dodgePos && (
-                    <button
-                      ref={noRef}
+                    <motion.button
+                      ref={yesRef}
                       type="button"
-                      {...dodgerHandlers}
-                      className="btn-ghost w-full max-w-[240px] select-none sm:w-auto sm:min-w-[190px]"
+                      onClick={handleYes}
+                      animate={{ scale: yesScale }}
+                      transition={
+                        reduceMotion
+                          ? { duration: 0 }
+                          : { type: 'spring', stiffness: 360, damping: 20 }
+                      }
+                      style={{
+                        animation: reduceMotion ? undefined : 'yes-breath-glow 2.4s ease-in-out infinite',
+                      }}
+                      className="btn-warm relative z-10 w-full max-w-[240px] sm:w-auto sm:min-w-[190px]"
                     >
-                      {noLabel}
-                    </button>
-                  )}
-                </motion.div>
-              )}
+                      {content.finale.yesButton}
+                    </motion.button>
 
-              {answer === 'yes' && (
-                <motion.div
-                  key="yes"
-                  className="mt-7 flex flex-col items-center"
-                  initial={{ opacity: 0, scale: 0.94 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.45 }}
-                  aria-live="polite"
-                >
-                  <p className="text-base leading-relaxed text-snow sm:text-lg">
-                    {content.finale.yesMessage}
-                  </p>
+                    {!dodgePos && (
+                      <button
+                        ref={noRef}
+                        type="button"
+                        {...dodgerHandlers}
+                        className="btn-ghost w-full max-w-[240px] select-none sm:w-auto sm:min-w-[190px]"
+                      >
+                        {noLabel}
+                      </button>
+                    )}
+                  </motion.div>
+                )}
 
-                  {primaryContact && (
-                    <a
-                      href={primaryContact.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-warm mt-7 px-8"
-                    >
-                      💌 {content.finale.contactButton} ({primaryContact.label})
-                    </a>
-                  )}
-
-                  {otherContacts.length > 0 && (
-                    <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-textSoft">
-                      <span>Hoặc nhắn qua:</span>
-                      {otherContacts.map((c) => (
-                        <a
-                          key={c.label}
-                          href={c.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[44px] items-center rounded-pill px-3 underline decoration-gold/60 underline-offset-4 transition-colors hover:text-gold"
-                        >
-                          {c.label}
-                        </a>
-                      ))}
+                {answer === 'yes' && (
+                  <motion.div
+                    key="yes"
+                    className="mt-5 flex flex-col items-center"
+                    initial={{ opacity: 0, scale: 0.94 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.45 }}
+                    aria-live="polite"
+                  >
+                    {/* Keepsake Anime Sunset Mini-Card */}
+                    <div className="mb-4 flex items-center gap-3 rounded-2xl border border-white/35 bg-white/10 p-2 pr-4 backdrop-blur-md">
+                      <img
+                        src={content.ghibli.acceptedCard}
+                        alt="Kỷ niệm hoàng hôn"
+                        className="h-16 w-14 rounded-xl border border-white/40 object-cover object-top shadow-md"
+                      />
+                      <p className="text-left font-body text-sm font-medium leading-relaxed text-snow sm:text-base">
+                        {content.finale.yesMessage}
+                      </p>
                     </div>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
 
-            <p className="mt-8 text-xs text-textSoft">
-              {content.footer}{' '}
-              <span className="font-display font-semibold text-white">{content.senderName}</span>
-            </p>
-            {content.stickerCredit && (
-              <p className="mt-1.5 text-[10px] text-white/55">{content.stickerCredit}</p>
-            )}
+                    {primaryContact && (
+                      <a
+                        href={primaryContact.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-warm mt-3 px-8"
+                      >
+                        💌 {content.finale.contactButton} ({primaryContact.label})
+                      </a>
+                    )}
+
+                    {otherContacts.length > 0 && (
+                      <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2 text-xs text-textSoft">
+                        <span>Hoặc nhắn qua:</span>
+                        {otherContacts.map((c) => (
+                          <a
+                            key={c.label}
+                            href={c.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-[44px] items-center rounded-pill px-3 underline decoration-gold/60 underline-offset-4 transition-colors hover:text-gold"
+                          >
+                            {c.label}
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <p className="mt-6 text-xs text-textSoft">
+                {content.footer}{' '}
+                <span className="font-display font-semibold text-white">{content.senderName}</span>
+              </p>
+              {content.stickerCredit && (
+                <p className="mt-1.5 text-[10px] text-white/55">{content.stickerCredit}</p>
+              )}
+            </div>
           </motion.div>
 
           {/* Escaped Dodger Button floating cleanly inside viewport above the backdrop */}

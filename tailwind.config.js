@@ -33,6 +33,7 @@ export default {
       },
       fontFamily: {
         eyebrow: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        calc: ['"Space Grotesk"', '"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
         display: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
         body: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
         hand: ['"Dancing Script"', 'cursive'],

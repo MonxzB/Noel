@@ -1,3 +1,6 @@
+@import '@fontsource/space-grotesk/400.css';
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/700.css';
 @import '@fontsource/cormorant-garamond/500.css';
 @import '@fontsource/cormorant-garamond/600.css';
 @import '@fontsource/cormorant-garamond/700.css';
@@ -288,6 +291,41 @@
 }
 @keyframes spin-slow {
   to { transform: rotate(360deg); }
+}
+
+/* ---------- Intro Calculator: Key ripple, glitch RGB-split & fairy wave ---------- */
+@keyframes calc-ripple {
+  0% { transform: scale(0.2); opacity: 0.72; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+@keyframes calc-rgb-glitch {
+  0%, 100% { transform: translate3d(0, 0, 0); text-shadow: var(--calc-display-glow); }
+  20% {
+    transform: translate3d(-3px, 1px, 0);
+    text-shadow: 4px 0 0 rgba(214, 69, 61, 0.85), -4px 0 0 rgba(47, 138, 154, 0.9);
+  }
+  40% {
+    transform: translate3d(3px, -1px, 0);
+    text-shadow: -5px 0 0 rgba(214, 69, 61, 0.85), 5px 0 0 rgba(159, 198, 230, 0.95);
+  }
+  65% {
+    transform: translate3d(-2px, 0, 0);
+    text-shadow: 3px 0 0 rgba(255, 209, 102, 0.85), -3px 0 0 rgba(47, 138, 154, 0.85);
+  }
+  85% {
+    transform: translate3d(2px, 1px, 0);
+    text-shadow: -2px 0 0 rgba(214, 69, 61, 0.7), 2px 0 0 rgba(159, 198, 230, 0.8);
+  }
+}
+@keyframes calc-fairy-pulse {
+  0% { transform: scale(1); filter: brightness(1); }
+  35% { transform: scale(1.42); filter: brightness(1.8); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+@keyframes gift-key-flash {
+  0% { transform: scale(0.35); opacity: 0; }
+  30% { opacity: 0.95; }
+  100% { transform: scale(1.85); opacity: 0; }
 }
 
 /* ---------- 3D Card Book Flip helpers ---------- */

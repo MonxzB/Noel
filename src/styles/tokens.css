@@ -81,6 +81,22 @@
   --shadow-warm: 0 10px 28px rgba(255, 138, 91, 0.42), 0 0 26px rgba(255, 209, 102, 0.45);
   --blur-glass: 14px;
 
+  /* Intro: Glass & Ice Calculator (Winter Night Blue deep variant) */
+  --calc-sky-top: #1c2f66;
+  --calc-sky-bottom: #0e1f45;
+  --calc-sky-gradient: linear-gradient(180deg, #1c2f66 0%, #0e1f45 100%);
+  --calc-body: rgba(255, 255, 255, 0.12);
+  --calc-border: rgba(255, 255, 255, 0.45);
+  --calc-blur: 18px;
+  --calc-radius: 36px;
+  --calc-screen: rgba(14, 31, 69, 0.7);
+  --calc-display-color: #f0f7ff;
+  --calc-display-glow: 0 0 18px rgba(159, 198, 230, 0.72), 0 0 6px rgba(255, 255, 255, 0.55);
+  --calc-shadow: 0 28px 70px rgba(6, 14, 36, 0.58), 0 0 42px rgba(79, 140, 204, 0.28);
+  --ice-key-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 100%);
+  --ice-key-border: rgba(255, 255, 255, 0.34);
+  --ice-key-highlight: inset 0 1.5px 0 rgba(255, 255, 255, 0.42), inset 0 -1px 0 rgba(14, 31, 69, 0.25);
+
   /* Safe-area insets */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);

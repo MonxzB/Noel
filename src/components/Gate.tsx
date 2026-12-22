@@ -87,7 +87,7 @@ function GiftBox({ opening }: { opening: boolean }) {
 }
 
 /** Opening gate: Winter Night Blue sky + glowing gift + frosted card + --teal "Connect Heart" pill. */
-export default function Gate() {
+export default function Gate({ showSnow = true }: { showSnow?: boolean }) {
   const { enter, startMusic, reduceMotion } = useApp()
   const [opening, setOpening] = useState(false)
 
@@ -117,7 +117,7 @@ export default function Gate() {
       aria-label="Màn hình mở quà"
     >
       {/* Shared Winter Night Blue Background */}
-      <Background variant="sky" showVillage showSnow />
+      <Background variant="sky" showVillage showSnow={showSnow} />
 
       {/* Center Frosted Navy Glass Card ensures >= 4.5:1 white text contrast across all screens */}
       <GlassCard

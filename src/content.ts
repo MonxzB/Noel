@@ -39,6 +39,14 @@ export interface StickerItem {
   message?: string
 }
 
+export interface CalcStep {
+  keys: string
+  caption?: string
+  holdMs?: number
+}
+
+export type CalcMode = 'default' | 'countdown' | 'glitch'
+
 export const content = {
   // ---------- Thông tin chính ----------
   recipientName: 'Dương Chang',
@@ -63,10 +71,30 @@ export const content = {
     fallbackMusicBox: false,
   },
 
+  // ---------- Intro: Máy tính tự bấm ("Glass & Ice") ----------
+  calc: {
+    /** Chọn kịch bản chạy mở đầu: 'default' | 'countdown' | 'glitch' */
+    mode: 'default' as CalcMode,
+    skipLabel: 'Bỏ qua',
+    calcScript: [
+      {
+        keys: '2026=',
+        caption: 'Món quà Noel 2026 anh muốn dành tặng cho người quan trọng nhất đối với anh ạ!!!!❤️❤️❤️❤️',
+        holdMs: 3400,
+      },
+    ] as CalcStep[],
+    countdownScript: [
+      { keys: '25−{{today}}=', caption: 'ngày nữa là Giáng sinh', holdMs: 1800 },
+    ] as CalcStep[],
+    glitchScript: [
+      { keys: '2026÷0=', caption: 'Error', holdMs: 1500 },
+    ] as CalcStep[],
+  },
+
   // ---------- Cổng mở đầu ----------
   gate: {
     line: 'Có một món quà đang chờ',
-    hint: 'Bật âm thanh lên một chút nhé 🔊',
+    hint: 'Em nhấn zô để mở nhé ✨',
     button: 'Nhận quà 🎁',
   },
 
@@ -399,6 +427,65 @@ export const content = {
     'Chúc em Noel vui nha',
     'Ông già Noel nhờ gửi quà đó',
   ],
+
+  // ---------- Bộ 10 tranh Ghibli / hoạt họa (public/ghibli/01.webp … 10.webp) ----------
+  ghibli: {
+    chibiAvatar: '/ghibli/01.webp',
+    modalBackdrop: '/ghibli/07.webp', // Rừng đom đóm xanh đêm (hợp tông Winter Night Blue)
+    acceptedCard: '/ghibli/03.webp',  // Hoàng hôn sân thượng (thẻ kỷ niệm khi bấm Đồng ý)
+    gallery: [
+      {
+        src: '/ghibli/01.webp',
+        title: 'Chibi Noel',
+        message: 'Phiên bản Noel nhỏ xinh ôm quà gửi em nè 🎁',
+      },
+      {
+        src: '/ghibli/02.webp',
+        title: 'Phòng đèn ấm',
+        message: 'Một buổi tối ấm áp dưới dây đèn vàng nhé',
+      },
+      {
+        src: '/ghibli/03.webp',
+        title: 'Hoàng hôn phố',
+        message: 'Ngắm hoàng hôn trên cao cũngchill lắm đó',
+      },
+      {
+        src: '/ghibli/04.webp',
+        title: 'Chuyến tàu chiều',
+        message: 'Hôm nào làm một chuyến đi xa ngắm biển không em?',
+      },
+      {
+        src: '/ghibli/05.webp',
+        title: 'Trạm xe mưa',
+        message: 'Trời có mưa thì nhớ mang ô, đừng để ướt nha em',
+      },
+      {
+        src: '/ghibli/06.webp',
+        title: 'Quán quen nắng nhẹ',
+        message: 'Ngồi cạnh cửa sổ nhâm nhi ly cà phê là hết sảy',
+      },
+      {
+        src: '/ghibli/07.webp',
+        title: 'Rừng đom đóm',
+        message: 'Khung cảnh xanh đêm lấp lánh như đêm nay vậy ✨',
+      },
+      {
+        src: '/ghibli/08.webp',
+        title: 'Đồng cỏ xanh',
+        message: 'Chúc em lúc nào cũng nhẹ nhàng như gió ngoài đồng cỏ',
+      },
+      {
+        src: '/ghibli/09.webp',
+        title: 'Tiệm bánh nhỏ',
+        message: 'Mùi bánh mới nướng lúc nào cũng làm người ta vui',
+      },
+      {
+        src: '/ghibli/10.webp',
+        title: 'Bó hoa màu nước',
+        message: 'Dù ở nét vẽ nào thì em cũng thật dễ thương 🌸',
+      },
+    ],
+  },
 
   scene3: {
     hint: 'Kéo xoay góc nhìn • Chạm sticker • Chạm đôi nền gọi mưa sticker',

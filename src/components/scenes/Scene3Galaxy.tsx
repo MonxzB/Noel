@@ -46,6 +46,23 @@ interface ActiveBubble {
   text: string
   x: number
   y: number
+  avatarSrc?: string
+  isPortrait?: boolean
+}
+
+interface GalaxyPortraitItem {
+  id: number
+  src: string
+  title: string
+  message: string
+  width: number
+  height: number
+  x: number
+  y: number
+  z: number
+  tilt: number
+  bobPhase: number
+  bobFreq: number
 }
 
 const Z_FAR = -1650
@@ -398,8 +415,8 @@ export default function Scene3Galaxy() {
 
   const liteMode = compact || tier === 'low' || tier === 'none'
 
-  // Pooled 32–38 stickers across 3 depth layers + 12 floating Vietnamese phrases
-  const { slots, phrases, initialHistory, initialLastTheme } = useMemo(() => {
+  // Pooled 32–38 stickers across 3 depth layers + 10 Ghibli portrait cards + 12 floating Vietnamese phrases
+  const { slots, portraits, phrases, initialHistory, initialLastTheme } = useMemo(() => {
     const rnd = mulberry32(251226)
     const stickerCount = compact ? 32 : 38
     const spreadX = compact ? 330 : 690
@@ -490,8 +507,31 @@ export default function Scene3Galaxy() {
       }
     })
 
+    const gItems: GalaxyPortraitItem[] = content.ghibli.gallery.map((g, i) => {
+      const side = i % 2 === 0 ? -1 : 1
+      const x = side * (compact ? 110 + rnd() * 170 : 210 + rnd() * 420)
+      const y = (rnd() - 0.5) * (compact ? 520 : 460)
+      const z = Z_FAR + ((i + 0.35) / content.ghibli.gallery.length) * Z_SPAN
+      const w = compact ? 74 + (i % 3) * 8 : 96 + (i % 3) * 12
+      return {
+        id: i,
+        src: g.src,
+        title: g.title,
+        message: g.message,
+        width: w,
+        height: Math.round(w * 1.24),
+        x,
+        y,
+        z,
+        tilt: (rnd() - 0.5) * 18,
+        bobPhase: rnd() * Math.PI * 2,
+        bobFreq: 1.05 + rnd() * 0.6,
+      }
+    })
+
     return {
       slots: sSlots,
+      portraits: gItems,
       phrases: tItems,
       initialHistory: recent,
       initialLastTheme: lastTheme,
@@ -503,6 +543,8 @@ export default function Scene3Galaxy() {
   const stickerImgs = useRef<(HTMLImageElement | null)[]>([])
   const stickerIdxRef = useRef<number[]>([])
   const stickerAnimRef = useRef<boolean[]>([])
+  const portraitEls = useRef<(HTMLButtonElement | null)[]>([])
+  const zPortraits = useRef<number[]>([])
   const phraseEls = useRef<(HTMLDivElement | null)[]>([])
   const zStickers = useRef<number[]>([])
   const zPhrases = useRef<number[]>([])
@@ -522,6 +564,7 @@ export default function Scene3Galaxy() {
     zStickers.current = slots.map((s) => s.z)
     stickerIdxRef.current = slots.map((s) => s.stickerIdx)
     stickerAnimRef.current = slots.map(() => false)
+    zPortraits.current = portraits.map((p) => p.z)
     zPhrases.current = phrases.map((p) => p.z)
     recentHistoryRef.current = [...initialHistory]
     lastThemeRef.current = initialLastTheme
@@ -535,7 +578,7 @@ export default function Scene3Galaxy() {
         imgEl.dataset.animated = 'false'
       }
     }
-  }, [slots, phrases, initialHistory, initialLastTheme])
+  }, [slots, portraits, phrases, initialHistory, initialLastTheme])
 
   // Main 3D camera, Z-pool recycling, diversity rules & max-14 animated cap loop
   useEffect(() => {
@@ -661,6 +704,27 @@ export default function Scene3Galaxy() {
         }
       }
 
+      // Update 10 floating Ghibli / illustration portrait cards
+      for (let i = 0; i < portraits.length; i++) {
+        const el = portraitEls.current[i]
+        if (!el) continue
+        const item = portraits[i]
+        let z = (zPortraits.current[i] ?? item.z) + baseSpeed * 0.86 * dt
+        if (z > Z_NEAR) z -= Z_SPAN
+        zPortraits.current[i] = z
+
+        const farFade = Math.max(0, Math.min(1, (z - Z_FAR) / 360))
+        const nearFade = Math.max(0, Math.min(1, (Z_NEAR - z) / 220))
+        const opacity = farFade * nearFade * 0.94
+        const bobY = rmRef.current ? 0 : Math.sin(tSec * item.bobFreq + item.bobPhase) * 6
+        const px = item.x + cx * 0.92
+        const py = item.y + bobY + cy * 0.92
+
+        el.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, ${z.toFixed(1)}px) rotate(${item.tilt.toFixed(1)}deg)`
+        el.style.opacity = opacity.toFixed(3)
+        el.style.pointerEvents = opacity > 0.25 && !pausedRef.current ? 'auto' : 'none'
+      }
+
       // Update floating Vietnamese phrases + glow sweep near sweet-spot depth
       for (let i = 0; i < phrases.length; i++) {
         const el = phraseEls.current[i]
@@ -710,17 +774,32 @@ export default function Scene3Galaxy() {
       stop()
       document.removeEventListener('visibilitychange', onVis)
     }
-  }, [slots, phrases])
+  }, [slots, portraits, phrases])
 
-  const showBubbleAt = useCallback((cx: number, topY: number, text: string) => {
-    const bubbleW = Math.min(264, window.innerWidth - 32)
-    const bx = Math.max(bubbleW / 2 + 14, Math.min(cx, window.innerWidth - bubbleW / 2 - 14))
-    const by = Math.max(108, Math.min(topY - 12, window.innerHeight - 130))
+  const showBubbleAt = useCallback(
+    (
+      cx: number,
+      topY: number,
+      text: string,
+      opts?: { avatarSrc?: string; isPortrait?: boolean }
+    ) => {
+      const bubbleW = Math.min(opts?.isPortrait ? 286 : 276, window.innerWidth - 28)
+      const bx = Math.max(bubbleW / 2 + 14, Math.min(cx, window.innerWidth - bubbleW / 2 - 14))
+      const by = Math.max(opts?.isPortrait ? 132 : 112, Math.min(topY - 12, window.innerHeight - 130))
 
-    setBubble({ id: Date.now(), text, x: bx, y: by })
-    if (bubbleTimerRef.current) window.clearTimeout(bubbleTimerRef.current)
-    bubbleTimerRef.current = window.setTimeout(() => setBubble(null), 2500)
-  }, [])
+      setBubble({
+        id: Date.now(),
+        text,
+        x: bx,
+        y: by,
+        avatarSrc: opts?.avatarSrc ?? content.ghibli.chibiAvatar,
+        isPortrait: opts?.isPortrait,
+      })
+      if (bubbleTimerRef.current) window.clearTimeout(bubbleTimerRef.current)
+      bubbleTimerRef.current = window.setTimeout(() => setBubble(null), opts?.isPortrait ? 3200 : 2500)
+    },
+    []
+  )
 
   // Drag / swipe steering + background double-tap detection for sticker rain
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -802,6 +881,25 @@ export default function Scene3Galaxy() {
     if (item?.message) {
       showBubbleAt(cx, rect.top, item.message)
     }
+  }
+
+  const handlePortraitTap = (item: GalaxyPortraitItem, e: React.MouseEvent<HTMLButtonElement>) => {
+    if (drag.current.moved) return
+    e.stopPropagation()
+    const rect = e.currentTarget.getBoundingClientRect()
+    const cx = rect.left + rect.width / 2
+    const cy = rect.top + rect.height / 2
+
+    emitSparkles({
+      x: cx,
+      y: cy,
+      count: 10,
+      power: 195,
+      colors: ['#ffd166', '#ffffff', '#9fc6e6'],
+    })
+
+    setTapCount((c) => c + 1)
+    showBubbleAt(cx, rect.top, item.message, { avatarSrc: item.src, isPortrait: true })
   }
 
   const handleGiftTap = useCallback(
@@ -909,6 +1007,37 @@ export default function Scene3Galaxy() {
             )
           })}
 
+          {/* 10 Floating Ghibli / Illustration Portrait Cards */}
+          {portraits.map((item, idx) => (
+            <button
+              key={`ghibli-${item.id}`}
+              ref={(el) => {
+                portraitEls.current[idx] = el
+              }}
+              type="button"
+              data-ghibli-card={item.id}
+              onClick={(e) => handlePortraitTap(item, e)}
+              style={{
+                width: item.width,
+                height: item.height,
+                marginLeft: -item.width / 2,
+                marginTop: -item.height / 2,
+                willChange: 'transform, opacity',
+                boxShadow: '0 10px 26px rgba(14, 31, 69, 0.45)',
+              }}
+              className="group absolute left-0 top-0 overflow-hidden rounded-[14px] border border-white/60 bg-white/15 p-1 backdrop-blur-[2px] transition-transform duration-200 hover:scale-105 focus-visible:outline-white"
+              aria-label={`${item.title}: ${item.message}`}
+            >
+              <img
+                src={item.src}
+                alt={item.title}
+                draggable={false}
+                loading="lazy"
+                className="pointer-events-none h-full w-full rounded-[10px] object-cover object-top"
+              />
+            </button>
+          ))}
+
           {/* 12 Floating Vietnamese Wishes */}
           {phrases.map((item, idx) => (
             <div
@@ -935,12 +1064,12 @@ export default function Scene3Galaxy() {
         </p>
       </div>
 
-      {/* Single Floating White-Glass Chat Speech Bubble (--navy text, auto-hides after ~2.5s) */}
+      {/* Single Floating White-Glass Chat Speech Bubble with Chibi / Portrait avatar */}
       <AnimatePresence>
         {bubble && !finaleOpen && (
           <div
             key={bubble.id}
-            className="pointer-events-none fixed z-50 w-max max-w-[264px] -translate-x-1/2 -translate-y-full"
+            className="pointer-events-none fixed z-50 w-max max-w-[288px] -translate-x-1/2 -translate-y-full"
             style={{ left: bubble.x, top: bubble.y }}
             role="status"
             aria-live="polite"
@@ -950,9 +1079,21 @@ export default function Scene3Galaxy() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.85, y: -6 }}
               transition={{ type: 'spring', stiffness: 420, damping: 22 }}
-              className="glass-bubble relative rounded-2xl px-4 py-2.5 text-center font-body text-xs font-semibold leading-snug sm:text-sm"
+              className="glass-bubble relative flex items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-left font-body text-xs font-semibold leading-snug sm:text-sm"
             >
-              {bubble.text}
+              {bubble.avatarSrc && (
+                <img
+                  src={bubble.avatarSrc}
+                  alt=""
+                  aria-hidden="true"
+                  className={
+                    bubble.isPortrait
+                      ? 'h-14 w-11 shrink-0 rounded-lg border border-navy/15 object-cover object-top shadow-sm'
+                      : 'h-10 w-10 shrink-0 rounded-full border-2 border-gold/80 object-cover object-top shadow-sm'
+                  }
+                />
+              )}
+              <span>{bubble.text}</span>
               <span
                 className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45"
                 style={{

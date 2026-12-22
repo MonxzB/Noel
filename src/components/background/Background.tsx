@@ -44,7 +44,13 @@ const SNOW_GLINTS = [
 ]
 
 /** Lightweight 2-layer falling snow canvas (far + near, DPR <= 2, pauses when tab hidden). */
-function TwoLayerSnowCanvas({ reduceMotion }: { reduceMotion: boolean }) {
+export function TwoLayerSnowCanvas({
+  reduceMotion,
+  className = '',
+}: {
+  reduceMotion: boolean
+  className?: string
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const rmRef = useRef(reduceMotion)
   rmRef.current = reduceMotion
@@ -164,7 +170,7 @@ function TwoLayerSnowCanvas({ reduceMotion }: { reduceMotion: boolean }) {
   return (
     <canvas
       ref={canvasRef}
-      className="pointer-events-none absolute inset-0 h-full w-full"
+      className={`pointer-events-none absolute inset-0 h-full w-full ${className}`}
       aria-hidden="true"
     />
   )
