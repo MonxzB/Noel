@@ -93,9 +93,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
           }
         },
       })
+      return () => {
+        ytRef.current?.destroy()
+        ytRef.current = null
+      }
     }
 
-    // Prepare local MP3 element only as backup if a real file exists at public/audio/christmas.mp3
+    // Only prepare local MP3 element when youtubeId is empty
     const a = new Audio()
     a.loop = true
     a.preload = 'none'
@@ -107,10 +111,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     audioRef.current = a
 
     return () => {
-      ytRef.current?.destroy()
-      ytRef.current = null
       a.pause()
       a.src = ''
+      audioRef.current = null
     }
   }, [playLocalFile])
 
