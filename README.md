@@ -39,3 +39,16 @@ npm run build
 ```
 
 Deploy thư mục `dist/` lên **Vercel** hoặc kéo thả vào [app.netlify.com/drop](https://app.netlify.com/drop).
+
+## 4. Nhận email thông báo qua Nodemailer (trên Vercel)
+
+Khi người nhận bấm **"Đồng ý ☕"**, web gọi `POST /api/notify` (`api/notify.ts`) để gửi email thông báo bằng **Nodemailer + Gmail SMTP**.
+
+1. Vào **Google Account → Bảo mật → Xác minh 2 bước → Mật khẩu ứng dụng (App Passwords)** để tạo mật khẩu 16 ký tự.
+2. Trên **Vercel → Project Settings → Environment Variables**, thêm:
+   - `GMAIL_USER`: Gmail gửi thư (ví dụ `vbao1511@gmail.com`)
+   - `GMAIL_APP_PASSWORD`: mật khẩu ứng dụng 16 ký tự vừa tạo
+   - `NOTIFY_EMAIL`: email nhận thông báo (tuỳ chọn, mặc định gửi về `GMAIL_USER`)
+3. **Redeploy** lại dự án trên Vercel để áp dụng biến môi trường.
+
+*(Lưu ý: không đưa mật khẩu ứng dụng vào code hay commit file `.env` lên GitHub. Xem mẫu tại [`.env.example`](.env.example).)*

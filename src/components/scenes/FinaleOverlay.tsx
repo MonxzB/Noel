@@ -188,24 +188,20 @@ export default function FinaleOverlay({ open, onClose }: Props) {
       colors: ['#ff8a5b', '#ffd166', '#9fc6e6', '#ffffff'],
     })
 
-    // Silent email notification via FormSubmit when notifyEmail is configured in content.ts
-    const email = content.finale.notifyEmail?.trim()
-    if (email && !notifiedRef.current) {
+    // Silent email notification via Vercel Serverless Function (api/notify.ts + Nodemailer)
+    if (!notifiedRef.current) {
       notifiedRef.current = true
-      fetch(`https://formsubmit.co/ajax/${encodeURIComponent(email)}`, {
+      fetch('/api/notify', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Accept: 'application/json',
         },
         body: JSON.stringify({
-          _subject: `🎄 ${content.recipientName} đã bấm Đồng ý đi cà phê!`,
-          _captcha: 'false',
-          _template: 'table',
-          'Người nhận': content.recipientName,
-          'Trả lời': content.finale.yesButton,
-          'Số lần đuổi nút né': String(dodges),
-          'Thời gian': new Date().toLocaleString('vi-VN'),
+          recipientName: content.recipientName,
+          senderName: content.senderName,
+          answer: content.finale.yesButton,
+          dodges,
+          answeredAt: new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }),
         }),
       }).catch(() => {
         /* fail silently so celebration UI is never interrupted */
