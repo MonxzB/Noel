@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { content } from '../../content'
 import { useApp } from '../../context/AppContext'
 import Background from '../background/Background'
@@ -75,10 +75,10 @@ function TreePlaceholder({ lit }: { lit: boolean }) {
 export default function Scene1Tree({ active, onNext }: Props) {
   const { reduceMotion, tier } = useApp()
   const [treeMissing, setTreeMissing] = useState(false)
+  const liteMode = tier === 'low' || tier === 'none' || (typeof window !== 'undefined' && window.innerWidth < 640)
 
-  // Choreography timeline flags (unchanged logic & animation timing)
-  const [revealProgress, setRevealProgress] = useState(0)
-  const [headPoint, setHeadPoint] = useState<{ x: number; y: number }>({ x: 48, y: 536 })
+  // Choreography timeline flags (milestone-only React state; 60fps reveal runs via refs)
+  const [revealDone, setRevealDone] = useState(false)
   const [showStar, setShowStar] = useState(false)
   const [showGifts, setShowGifts] = useState(false)
   const [showScript, setShowScript] = useState(false)
@@ -87,16 +87,66 @@ export default function Scene1Tree({ active, onNext }: Props) {
   const [rippleOn, setRippleOn] = useState(false)
   const [transitioningOut, setTransitioningOut] = useState(false)
 
+  const dollyRef = useRef<HTMLDivElement | null>(null)
+  const maskRef = useRef<HTMLDivElement | null>(null)
   const helixPathRef = useRef<SVGPathElement | null>(null)
+  const helixGlowRef = useRef<SVGPathElement | null>(null)
+  const helixCoreRef = useRef<SVGPathElement | null>(null)
+  const headGroupRef = useRef<SVGGElement | null>(null)
+  const dotRefs = useRef<(SVGCircleElement | null)[]>([])
   const rafRef = useRef(0)
   const closeTimersRef = useRef<number[]>([])
 
   useEffect(() => {
     if (!active) return
 
+    const applyProgress = (eased: number, headY: number, headX: number) => {
+      if (dollyRef.current) {
+        const s = 1 + (1 - eased) * 0.18
+        dollyRef.current.style.transform = `scale(${s.toFixed(4)})`
+      }
+      if (maskRef.current) {
+        if (eased >= 0.999) {
+          maskRef.current.style.webkitMaskImage = ''
+          maskRef.current.style.maskImage = ''
+        } else {
+          const headPct = (headY / 600) * 100
+          const topStop = Math.max(0, headPct - 10).toFixed(1)
+          const botStop = Math.min(100, headPct + 2).toFixed(1)
+          const grad = `linear-gradient(to bottom, transparent ${topStop}%, #000 ${botStop}%)`
+          maskRef.current.style.webkitMaskImage = grad
+          maskRef.current.style.maskImage = grad
+        }
+      }
+      if (helixPathRef.current) {
+        helixPathRef.current.style.strokeDashoffset = String(1000 * (1 - eased))
+        helixPathRef.current.style.strokeWidth = eased < 1 ? '5.5' : '2.6'
+        helixPathRef.current.style.opacity = eased < 1 ? '0.88' : '0.44'
+      }
+      const showHead = eased > 0.005 && eased < 0.995
+      if (helixGlowRef.current) {
+        helixGlowRef.current.style.display = showHead ? '' : 'none'
+        helixGlowRef.current.style.strokeDashoffset = String(170 - eased * 1000)
+      }
+      if (helixCoreRef.current) {
+        helixCoreRef.current.style.display = showHead ? '' : 'none'
+        helixCoreRef.current.style.strokeDashoffset = String(95 - eased * 1000)
+      }
+      if (headGroupRef.current) {
+        headGroupRef.current.style.display = showHead ? '' : 'none'
+        headGroupRef.current.setAttribute('transform', `translate(${headX.toFixed(1)} ${headY.toFixed(1)})`)
+      }
+      for (let i = 0; i < FAIRY_DOTS.length; i++) {
+        const el = dotRefs.current[i]
+        if (!el) continue
+        const visible = eased > 0.15 && (eased >= 0.99 || FAIRY_DOTS[i].y >= headY)
+        el.style.opacity = visible ? '1' : '0'
+      }
+    }
+
     if (reduceMotion) {
-      setRevealProgress(1)
-      setHeadPoint({ x: 200, y: 32 })
+      applyProgress(1, 32, 200)
+      setRevealDone(true)
       setShowStar(true)
       setShowGifts(true)
       setShowScript(true)
@@ -105,22 +155,27 @@ export default function Scene1Tree({ active, onNext }: Props) {
       return () => window.clearTimeout(id)
     }
 
+    const totalLen = helixPathRef.current?.getTotalLength() ?? 1400
     const startTime = performance.now()
     const revealDuration = 3500
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - startTime) / revealDuration)
       const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
-      setRevealProgress(eased)
 
-      const pathEl = helixPathRef.current
-      if (pathEl) {
-        const len = pathEl.getTotalLength()
-        const pt = pathEl.getPointAtLength(eased * len)
-        setHeadPoint({ x: pt.x, y: pt.y })
+      let hx = 200
+      let hy = 32
+      if (helixPathRef.current) {
+        const pt = helixPathRef.current.getPointAtLength(eased * totalLen)
+        hx = pt.x
+        hy = pt.y
       }
+      applyProgress(eased, hy, hx)
+
       if (t < 1) {
         rafRef.current = requestAnimationFrame(tick)
+      } else {
+        setRevealDone(true)
       }
     }
     rafRef.current = requestAnimationFrame(tick)
@@ -133,7 +188,7 @@ export default function Scene1Tree({ active, onNext }: Props) {
     at(6000, () => setShowScript(true))
     at(8800, () => setShowTreeCard(true))
     at(9300, () => {
-      if (tier === 'high' || tier === 'mid') {
+      if (!liteMode) {
         setRippleOn(true)
         timers.push(window.setTimeout(() => setRippleOn(false), 400))
       }
@@ -147,7 +202,7 @@ export default function Scene1Tree({ active, onNext }: Props) {
       cancelAnimationFrame(rafRef.current)
       timers.forEach((id) => window.clearTimeout(id))
     }
-  }, [active, reduceMotion, tier])
+  }, [active, reduceMotion, liteMode])
 
   useEffect(() => {
     return () => {
@@ -189,24 +244,8 @@ export default function Scene1Tree({ active, onNext }: Props) {
 
   const isZoomed = cardModal !== 'none'
   const cardVisibleOnTree = showTreeCard && cardModal === 'none'
-
-  const dollyScale = 1 + (1 - revealProgress) * 0.18
-  const dollyBlur = (1 - revealProgress) * 4
-
-  const maskStyle = useMemo(() => {
-    if (revealProgress >= 0.999) return undefined
-    if (revealProgress <= 0.001) {
-      return {
-        WebkitMaskImage: 'linear-gradient(to bottom, transparent 100%, #000 100%)',
-        maskImage: 'linear-gradient(to bottom, transparent 100%, #000 100%)',
-      }
-    }
-    const headPct = (headPoint.y / 600) * 100
-    const topStop = Math.max(0, headPct - 10)
-    const botStop = Math.min(100, headPct + 2)
-    const grad = `linear-gradient(to bottom, transparent ${topStop.toFixed(1)}%, #000 ${botStop.toFixed(1)}%)`
-    return { WebkitMaskImage: grad, maskImage: grad }
-  }, [revealProgress, headPoint.y])
+  const _revealDone = revealDone
+  void _revealDone
 
   return (
     <section
@@ -278,10 +317,12 @@ export default function Scene1Tree({ active, onNext }: Props) {
         animate={{
           scale: isZoomed ? 2.2 : 1,
           filter: isZoomed
-            ? 'brightness(0.45) blur(4px)'
+            ? liteMode
+              ? 'brightness(0.45)'
+              : 'brightness(0.45) blur(4px)'
             : rippleOn
               ? 'url(#cardRippleFilter)'
-              : 'brightness(1) blur(0px)',
+              : 'brightness(1)',
         }}
         transition={{ duration: reduceMotion ? 0.2 : 0.9, ease: [0.22, 1, 0.36, 1] }}
       >
@@ -301,18 +342,20 @@ export default function Scene1Tree({ active, onNext }: Props) {
             transition={{ duration: 0.7 }}
           />
 
-          {/* Dolly-out wrapper (origin at bottom: scale 1.18 -> 1, blur 4px -> 0) */}
+          {/* Dolly-out wrapper (origin at bottom: GPU-only scale 1.18 -> 1) */}
           <div
+            ref={dollyRef}
             className="relative h-full w-full origin-bottom will-change-transform"
-            style={{
-              transform: `scale(${dollyScale.toFixed(4)})`,
-              filter: dollyBlur > 0.04 ? `blur(${dollyBlur.toFixed(2)}px)` : undefined,
-            }}
+            style={{ transform: 'scale(1.18)' }}
           >
-            {/* LAYER 1 (Bottom): Darkened / desaturated / slightly blurred tree.png */}
+            {/* LAYER 1 (Bottom): Darkened / desaturated tree */}
             <div
               className="absolute inset-0"
-              style={{ filter: 'brightness(0.22) saturate(0.3) blur(1.5px)' }}
+              style={{
+                filter: liteMode
+                  ? 'brightness(0.22) saturate(0.3)'
+                  : 'brightness(0.22) saturate(0.3) blur(1.5px)',
+              }}
             >
               {treeMissing ? (
                 <TreePlaceholder lit={false} />
@@ -328,8 +371,15 @@ export default function Scene1Tree({ active, onNext }: Props) {
               )}
             </div>
 
-            {/* LAYER 2 (Top): Full-color tree.png with soft-edge ~12% bottom-to-top mask */}
-            <div className="absolute inset-0" style={maskStyle}>
+            {/* LAYER 2 (Top): Full-color tree with soft-edge ~12% bottom-to-top mask */}
+            <div
+              ref={maskRef}
+              className="absolute inset-0"
+              style={{
+                WebkitMaskImage: 'linear-gradient(to bottom, transparent 100%, #000 100%)',
+                maskImage: 'linear-gradient(to bottom, transparent 100%, #000 100%)',
+              }}
+            >
               {treeMissing ? (
                 <TreePlaceholder lit={true} />
               ) : (
@@ -351,22 +401,26 @@ export default function Scene1Tree({ active, onNext }: Props) {
               aria-hidden="true"
             >
               <defs>
-                <filter id="helixOuterGlow" x="-40%" y="-40%" width="180%" height="180%">
-                  <feGaussianBlur stdDeviation="10" result="b1" />
-                  <feGaussianBlur stdDeviation="4" in="SourceGraphic" result="b2" />
-                  <feMerge>
-                    <feMergeNode in="b1" />
-                    <feMergeNode in="b2" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-                <filter id="helixSoftGlow" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="4" result="blur" />
-                  <feMerge>
-                    <feMergeNode in="blur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
+                {!liteMode && (
+                  <>
+                    <filter id="helixOuterGlow" x="-40%" y="-40%" width="180%" height="180%">
+                      <feGaussianBlur stdDeviation="10" result="b1" />
+                      <feGaussianBlur stdDeviation="4" in="SourceGraphic" result="b2" />
+                      <feMerge>
+                        <feMergeNode in="b1" />
+                        <feMergeNode in="b2" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                    <filter id="helixSoftGlow" x="-30%" y="-30%" width="160%" height="160%">
+                      <feGaussianBlur stdDeviation="4" result="blur" />
+                      <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                  </>
+                )}
                 <linearGradient id="helixGrad" x1="0%" y1="100%" x2="0%" y2="0%">
                   <stop offset="0%" stopColor="var(--gold)" stopOpacity="0.38" />
                   <stop offset="55%" stopColor="var(--gold-soft)" stopOpacity="0.9" />
@@ -385,65 +439,67 @@ export default function Scene1Tree({ active, onNext }: Props) {
                 d={HELIX_PATH}
                 fill="none"
                 stroke="url(#helixGrad)"
-                strokeWidth={revealProgress < 1 ? 5.5 : 2.6}
+                strokeWidth={5.5}
                 strokeLinecap="round"
                 pathLength={1000}
                 strokeDasharray="1000"
-                strokeDashoffset={1000 * (1 - revealProgress)}
-                opacity={revealProgress < 1 ? 0.88 : 0.44}
-                filter="url(#helixSoftGlow)"
+                strokeDashoffset={1000}
+                opacity={0.88}
+                filter={liteMode ? undefined : 'url(#helixSoftGlow)'}
               />
 
-              {revealProgress > 0.005 && revealProgress < 0.995 && (
-                <>
-                  <path
-                    d={HELIX_PATH}
-                    fill="none"
-                    stroke="var(--gold)"
-                    strokeWidth="12"
-                    strokeLinecap="round"
-                    pathLength={1000}
-                    strokeDasharray="170 1000"
-                    strokeDashoffset={170 - revealProgress * 1000}
-                    opacity="0.52"
-                    filter="url(#helixOuterGlow)"
-                  />
-                  <path
-                    d={HELIX_PATH}
-                    fill="none"
-                    stroke="var(--text)"
-                    strokeWidth="6.5"
-                    strokeLinecap="round"
-                    pathLength={1000}
-                    strokeDasharray="95 1000"
-                    strokeDashoffset={95 - revealProgress * 1000}
-                    filter="url(#helixOuterGlow)"
-                  />
-                  <circle cx={headPoint.x} cy={headPoint.y} r="22" fill="url(#headSpark)" />
-                  <circle cx={headPoint.x} cy={headPoint.y} r="6" fill="var(--text)" />
-                </>
-              )}
+              <path
+                ref={helixGlowRef}
+                d={HELIX_PATH}
+                fill="none"
+                stroke="var(--gold)"
+                strokeWidth="12"
+                strokeLinecap="round"
+                pathLength={1000}
+                strokeDasharray="170 1000"
+                strokeDashoffset={170}
+                opacity={liteMode ? 0.34 : 0.52}
+                filter={liteMode ? undefined : 'url(#helixOuterGlow)'}
+                style={{ display: 'none' }}
+              />
+              <path
+                ref={helixCoreRef}
+                d={HELIX_PATH}
+                fill="none"
+                stroke="var(--text)"
+                strokeWidth="6.5"
+                strokeLinecap="round"
+                pathLength={1000}
+                strokeDasharray="95 1000"
+                strokeDashoffset={95}
+                filter={liteMode ? undefined : 'url(#helixOuterGlow)'}
+                style={{ display: 'none' }}
+              />
+              <g ref={headGroupRef} style={{ display: 'none' }}>
+                <circle cx={0} cy={0} r="22" fill="url(#headSpark)" />
+                <circle cx={0} cy={0} r="6" fill="var(--text)" />
+              </g>
 
-              {revealProgress > 0.15 &&
-                FAIRY_DOTS.map((pt, i) => {
-                  if (pt.y < headPoint.y && revealProgress < 0.99) return null
-                  return (
-                    <circle
-                      key={i}
-                      cx={pt.x}
-                      cy={pt.y}
-                      r={showStar ? 4 : 3}
-                      fill="var(--gold-soft)"
-                      filter="url(#helixSoftGlow)"
-                      style={{
-                        transformOrigin: `${pt.x}px ${pt.y}px`,
-                        animation: reduceMotion
-                          ? undefined
-                          : `bauble-twinkle ${(1.5 + (i % 4) * 0.45).toFixed(2)}s ease-in-out ${pt.d}s infinite`,
-                      }}
-                    />
-                  )
-                })}
+              {FAIRY_DOTS.map((pt, i) => (
+                <circle
+                  key={i}
+                  ref={(el) => {
+                    dotRefs.current[i] = el
+                  }}
+                  cx={pt.x}
+                  cy={pt.y}
+                  r={showStar ? 4 : 3}
+                  fill="var(--gold-soft)"
+                  filter={liteMode ? undefined : 'url(#helixSoftGlow)'}
+                  style={{
+                    opacity: 0,
+                    transformOrigin: `${pt.x}px ${pt.y}px`,
+                    animation: reduceMotion
+                      ? undefined
+                      : `bauble-twinkle ${(1.5 + (i % 4) * 0.45).toFixed(2)}s ease-in-out ${pt.d}s infinite`,
+                  }}
+                />
+              ))}
             </svg>
 
             {/* 8-POINTED GOLDEN STAR (--gold) */}

@@ -96,6 +96,7 @@ export default function ChristmasCard3D({ open, onClose }: Props) {
       >
         <motion.div
           className="preserve-3d relative h-[350px] w-[176px] sm:h-[395px] sm:w-[252px] md:h-[420px] md:w-[280px]"
+          style={{ transformStyle: 'preserve-3d' }}
           animate={{ x: open ? '50%' : '0%' }}
           transition={{ duration: reduceMotion ? 0.15 : 0.9, ease: [0.32, 0.72, 0, 1] }}
         >
@@ -103,6 +104,7 @@ export default function ChristmasCard3D({ open, onClose }: Props) {
           <div
             className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-r-xl p-2.5 text-left sm:p-5"
             style={{
+              transform: 'translateZ(-1px)',
               background: 'linear-gradient(135deg, var(--paper-top) 0%, var(--paper-bottom) 100%)',
               border: '1.5px solid var(--paper-border)',
               boxShadow: 'inset 10px 0 18px -12px rgba(20, 50, 110, 0.24), var(--shadow)',
@@ -141,6 +143,7 @@ export default function ChristmasCard3D({ open, onClose }: Props) {
           {/* FLIPPING COVER / LEFT PAGE */}
           <motion.div
             className="preserve-3d absolute inset-0 origin-left"
+            style={{ transformStyle: 'preserve-3d' }}
             initial={{ rotateY: 0 }}
             animate={{ rotateY: open ? -178 : 0 }}
             transition={{ duration: reduceMotion ? 0.15 : 1.05, ease: [0.32, 0.72, 0, 1] }}
@@ -149,6 +152,7 @@ export default function ChristmasCard3D({ open, onClose }: Props) {
             <div
               className="backface-hidden absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-gold/85 p-4 text-center"
               style={{
+                transform: 'translateZ(2px)',
                 background:
                   'radial-gradient(circle at 35% 25%, var(--sky-mid) 0%, var(--sky-dark-top) 56%, var(--navy) 100%)',
                 boxShadow: 'var(--shadow)',
@@ -189,7 +193,7 @@ export default function ChristmasCard3D({ open, onClose }: Props) {
             <div
               className="backface-hidden absolute inset-0 flex flex-col items-center justify-center gap-2 overflow-hidden rounded-l-xl p-2 sm:gap-2.5 sm:p-3.5"
               style={{
-                transform: 'rotateY(180deg)',
+                transform: 'rotateY(180deg) translateZ(2px)',
                 background: 'linear-gradient(225deg, var(--paper-top) 0%, var(--paper-bottom) 100%)',
                 border: '1.5px solid var(--paper-border)',
                 boxShadow: 'inset -10px 0 18px -12px rgba(20, 50, 110, 0.24)',

@@ -83,7 +83,7 @@ export const content = {
 
   // ---------- Assets trang trí (public/assets & public/images) ----------
   assets: {
-    tree: '/images/cay_thong.png',
+    tree: '/images/cay_thong.webp',
     star: '/assets/star.svg',
     cornerBranch: '/assets/corner-branch.svg',
     reindeer: '/assets/reindeer.svg',
