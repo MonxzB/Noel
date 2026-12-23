@@ -310,7 +310,7 @@ export default function FinaleOverlay({ open, onClose }: Props) {
 
               <h2
                 id="finale-modal-question"
-                className="font-hand text-3xl font-bold leading-snug text-white sm:text-[42px]"
+                className="font-display text-[22px] font-semibold leading-relaxed tracking-[-0.01em] text-white sm:text-[28px]"
               >
                 {content.finale.question}
               </h2>
