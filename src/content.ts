@@ -192,7 +192,7 @@ export const content = {
     nextAriaLabel: 'Sang dây đèn ảnh kỷ niệm',
   },
 
-  // ---------- Cảnh 2: Dây đèn treo ảnh Polaroid ----------
+  // ---------- Cảnh 2: Dây đèn treo ảnh Polaroid (bản cũ, giữ lại) ----------
   scene2: {
     hint: 'Chạm vào từng tấm ảnh để đọc mặt sau • Vuốt nhẹ để tạo gió ✨',
     polaroidCaption: 'Merry Christmas',
@@ -201,6 +201,67 @@ export const content = {
       'Vài khung hình mùa Đông... anh muốn được ở bên em',
       'Trời cuối năm se lạnh rồi, mong em có vài buổi tối thật thảnh thơi ✨',
       'Cảm ơn em vì thời gian qua đã trò chuyện cùng anh 🎄',
+    ],
+  },
+
+  // ---------- Cảnh 2 (mới): 6 Hộp Quà Tự Động Mở ----------
+  scene2Timing: {
+    introMs: 2000,
+    shakeMs: 450,
+    lidMs: 450,
+    riseMs: 650,
+    holdBaseMs: 1800,
+    holdPerCharMs: 55,
+    holdMinMs: 3500,
+    holdMaxMs: 7500,
+    giftHoldMs: 4500,
+    returnMs: 450,
+    gapMs: 350,
+    outroMs: 4000,
+  },
+
+  scene2Boxes: {
+    title: '6 món quà nhỏ gửi em',
+    subtitle: 'Từng hộp sẽ tự mở, em cứ xem nhé 🎁',
+    teaser: 'Còn một chút bất ngờ nữa phía sau ✨',
+    allowSkip: true,
+    skipLabel: 'Bỏ qua ›',
+    continueLabel: 'Tiếp tục →',
+    holdLabel: 'Đang giữ — chạm để tiếp tục',
+    nextAriaLabel: 'Sang thiên hà sticker 3D',
+    items: [
+      {
+        kind: 'wish' as const,
+        label: 'Lời chúc nhỏ',
+        text: 'Cảm ơn em vì thời gian qua đã trò chuyện và làm những ngày cuối năm của anh vui hơn nhiều.',
+      },
+      {
+        kind: 'gift' as const,
+        label: 'Một chút ấm áp',
+        image: '/photos/01.jpg',
+        text: 'Cà phê hay trà sữa? Hôm nào em rảnh, anh mời nhé ☕',
+      },
+      {
+        kind: 'wish' as const,
+        label: 'Mùa đông nhẹ nhàng',
+        text: 'Trời se lạnh rồi, em nhớ mặc ấm và ngủ đủ giấc nha.',
+      },
+      {
+        kind: 'gift' as const,
+        label: 'Kỷ niệm nho nhỏ',
+        image: '/ghibli/03.webp',
+        text: 'Một tấm hình hoàng hôn anh thích nhất trong bộ tranh của em ✨',
+      },
+      {
+        kind: 'wish' as const,
+        label: 'Điều anh muốn nói',
+        text: 'Anh không giỏi nói lời hoa mỹ, nên gói gọn vài điều chân thành vào từng hộp quà nhỏ này.',
+      },
+      {
+        kind: 'wish' as const,
+        label: 'Chúc em Giáng sinh',
+        text: 'Mong em có một mùa Noel thật bình yên, nhiều niềm vui và luôn giữ nụ cười dễ thương đó 🎄',
+      },
     ],
   },
 

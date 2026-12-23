@@ -6,11 +6,11 @@ import Gate from './components/Gate'
 import { TwoLayerSnowCanvas } from './components/background/Background'
 import SparkleLayer from './components/background/SparkleLayer'
 import Scene1Tree from './components/scenes/Scene1Tree'
-import Scene2Polaroid from './components/scenes/Scene2Polaroid'
+import Scene2GiftBoxes from './components/scenes/Scene2GiftBoxes'
 import Scene3Galaxy from './components/scenes/Scene3Galaxy'
 import { AppProvider, useApp } from './context/AppContext'
 import { startPointer } from './lib/pointer'
-import { destroyLenis, initLenis, lockScroll } from './lib/scroll'
+import { destroyLenis, lockScroll } from './lib/scroll'
 import { maybeReset } from './lib/storage'
 
 maybeReset()
@@ -27,15 +27,9 @@ function AppContent() {
     startPointer()
   }, [])
 
-  // Only Scene 2 (Polaroid Wall) uses vertical scrolling + Lenis
+  // All 3 scenes fit inside 100dvh now; keep scroll locked
   useEffect(() => {
-    const scrollable = entered && scene === 2
-    lockScroll(!scrollable)
-    if (scrollable && !reduceMotion) {
-      window.scrollTo(0, 0)
-      initLenis()
-      return () => destroyLenis()
-    }
+    lockScroll(true)
     destroyLenis()
     return () => lockScroll(false)
   }, [entered, scene, reduceMotion])
@@ -109,7 +103,7 @@ function AppContent() {
                 transition={transition}
                 className="w-full"
               >
-                <Scene2Polaroid onNext={() => goTo(3)} />
+                <Scene2GiftBoxes onNext={() => goTo(3)} />
               </motion.div>
             )}
             {scene === 3 && (
