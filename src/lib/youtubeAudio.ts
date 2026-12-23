@@ -121,6 +121,9 @@ export function createYouTubeAudio(
   let failed = false
   let destroyed = false
   let pendingPlay = false
+  let shouldPlay = false
+  let resumeRetries = 0
+  let resumeTimer: number | null = null
 
   // Keep 200x200 layout box for YouTube embed policy, positioned off-screen so zero OOPIF surface is visible
   const host = document.createElement('div')
@@ -204,14 +207,28 @@ export function createYouTubeAudio(
             host.dataset.ytState = `state:${e.data}`
             if (e.data === 1) {
               // PLAYING
+              resumeRetries = 0
+              if (resumeTimer !== null) {
+                window.clearTimeout(resumeTimer)
+                resumeTimer = null
+              }
               try {
                 player.setVolume(volInt)
               } catch {
                 // ignore
               }
               callbacks.onPlaying?.()
+            } else if (e.data === 2 && shouldPlay && !document.hidden && resumeRetries < 5) {
+              // Unexpected auto-pause by mobile browser / YouTube policy -> gently resume
+              resumeRetries++
+              if (resumeTimer !== null) window.clearTimeout(resumeTimer)
+              resumeTimer = window.setTimeout(() => {
+                if (destroyed || failed || !shouldPlay || document.hidden) return
+                doPlay()
+              }, 350)
             } else if (e.data === 0) {
               // ENDED -> seamless loop
+              resumeRetries = 0
               try {
                 player.seekTo(0, true)
                 player.playVideo()
@@ -234,6 +251,8 @@ export function createYouTubeAudio(
   return {
     play: () => {
       if (destroyed || failed) return
+      shouldPlay = true
+      resumeRetries = 0
       if (ready && player) {
         doPlay()
       } else {
@@ -242,7 +261,12 @@ export function createYouTubeAudio(
       }
     },
     pause: () => {
+      shouldPlay = false
       pendingPlay = false
+      if (resumeTimer !== null) {
+        window.clearTimeout(resumeTimer)
+        resumeTimer = null
+      }
       if (ready && player) {
         try {
           player.pauseVideo()
@@ -255,6 +279,11 @@ export function createYouTubeAudio(
     hasFailed: () => failed,
     destroy: () => {
       destroyed = true
+      shouldPlay = false
+      if (resumeTimer !== null) {
+        window.clearTimeout(resumeTimer)
+        resumeTimer = null
+      }
       try {
         player?.destroy()
       } catch {

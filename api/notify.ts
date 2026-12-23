@@ -47,7 +47,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   }
 
   const user = process.env.GMAIL_USER?.trim()
-  const pass = process.env.GMAIL_APP_PASSWORD?.trim()
+  const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, '').trim()
   const to = process.env.NOTIFY_EMAIL?.trim() || user
 
   if (!user || !pass || !to) {
@@ -69,7 +69,9 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
   try {
     const transporter = nodemailer.createTransport({
-      service: 'gmail',
+      host: 'smtp.gmail.com',
+      port: 465,
+      secure: true,
       auth: { user, pass },
     })
 
@@ -119,7 +121,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
     return res.status(200).json({ ok: true })
   } catch (err) {
+    const e = err as { code?: string; responseCode?: number } | null
     console.error('[api/notify] sendMail error:', err)
-    return res.status(500).json({ ok: false, error: 'Failed to send email' })
+    return res.status(500).json({
+      ok: false,
+      error: 'Failed to send email',
+      code: e?.code ?? 'UNKNOWN',
+      responseCode: e?.responseCode ?? null,
+    })
   }
 }
