@@ -10,7 +10,6 @@
 @import '@fontsource/dancing-script/500.css';
 @import '@fontsource/dancing-script/700.css';
 @import '@fontsource/great-vibes/400.css';
-@import 'lenis/dist/lenis.css';
 @import './styles/tokens.css';
 
 @tailwind base;

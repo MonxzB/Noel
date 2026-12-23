@@ -10,7 +10,6 @@ import Scene2GiftBoxes from './components/scenes/Scene2GiftBoxes'
 import Scene3Galaxy from './components/scenes/Scene3Galaxy'
 import { AppProvider, useApp } from './context/AppContext'
 import { startPointer } from './lib/pointer'
-import { destroyLenis, lockScroll } from './lib/scroll'
 import { maybeReset } from './lib/storage'
 
 maybeReset()
@@ -27,11 +26,12 @@ function AppContent() {
     startPointer()
   }, [])
 
-  // All 3 scenes fit inside 100dvh now; keep scroll locked
+  // All 3 scenes fit inside 100dvh; keep scroll locked
   useEffect(() => {
-    lockScroll(true)
-    destroyLenis()
-    return () => lockScroll(false)
+    document.documentElement.style.overflow = 'hidden'
+    return () => {
+      document.documentElement.style.overflow = ''
+    }
   }, [entered, scene, reduceMotion])
 
   const handleIntroStartExit = useCallback(() => {

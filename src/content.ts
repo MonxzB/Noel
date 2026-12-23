@@ -10,23 +10,9 @@
  * ============================================================
  */
 
-export interface Memory {
-  title: string
-  date: string
-  description?: string
-  image?: string
-  emoji?: string
-}
-
 export interface ContactLink {
   label: string
   url: string
-}
-
-export interface PhotoItem {
-  src: string
-  title: string
-  caption: string
 }
 
 export type StickerTheme = 'sweet' | 'animals' | 'weather' | 'decor' | 'faces'
@@ -105,70 +91,6 @@ export const content = {
     gifts: ['/assets/gift-red.svg', '/assets/gift-gold.svg', '/assets/gift-white.svg'],
   },
 
-  // ---------- Danh sách 12 ảnh dùng chung cho cả 3 cảnh (tỷ lệ 4:5, đã tối ưu <200KB/ảnh) ----------
-  photos: [
-    {
-      src: '/images/gift1.webp',
-      title: 'Một ly cà phê',
-      caption: 'Cà phê hay trà sữa? Hôm nào em rảnh, anh mời nhé.',
-    },
-    {
-      src: '/images/gift2.webp',
-      title: 'Quán đèn vàng',
-      caption: 'Quán này lên đèn Noel đẹp lắm, hôm nào ghé thử không em?',
-    },
-    {
-      src: '/photos/03.jpg',
-      title: 'Phố đêm Noel',
-      caption: 'Tối Noel phố đông lắm, nhưng đi dạo một vòng cũng vui.',
-    },
-    {
-      src: '/photos/04.jpg',
-      title: 'Cây thông lớn',
-      caption: 'Cây thông to nhất anh thấy năm nay, chụp ảnh ở đây được đó.',
-    },
-    {
-      src: '/photos/05.jpg',
-      title: 'Chia nhau bánh',
-      caption: 'Bánh này nghe nói ngon, để anh thử trước rồi mách em.',
-    },
-    {
-      src: '/photos/06.jpg',
-      title: 'Món quà nhỏ',
-      caption: 'Chỉ là món quà nhỏ thôi, mong em không chê.',
-    },
-    {
-      src: '/photos/07.jpg',
-      title: 'Tối se lạnh',
-      caption: 'Trời se lạnh rồi, em nhớ giữ ấm nha.',
-    },
-    {
-      src: '/photos/08.jpg',
-      title: 'Ban công đêm',
-      caption: 'Cuối năm rồi, hy vọng em có vài buổi tối thật thảnh thơi.',
-    },
-    {
-      src: '/photos/09.jpg',
-      title: 'Hộp bánh nhỏ',
-      caption: 'Anh gói hơi vụng, em thông cảm nhé 😅',
-    },
-    {
-      src: '/photos/10.jpg',
-      title: 'Thiệp viết tay',
-      caption: 'Anh nói không giỏi, nên viết ra cho chắc.',
-    },
-    {
-      src: '/photos/11.jpg',
-      title: 'Hiệu sách cuối năm',
-      caption: 'Cuối năm ghé hiệu sách chọn một cuốn, em có gợi ý không?',
-    },
-    {
-      src: '/photos/12.jpg',
-      title: 'Dạo công viên',
-      caption: 'Đi dạo công viên buổi tối cũng là một kế hoạch hay đó.',
-    },
-  ] as PhotoItem[],
-
   // ---------- Cảnh 1: Cây thông & Thiệp mở 3D ----------
   scene1: {
     scriptTop: 'Merry',
@@ -189,19 +111,7 @@ export const content = {
     nextAriaLabel: 'Sang dây đèn ảnh kỷ niệm',
   },
 
-  // ---------- Cảnh 2: Dây đèn treo ảnh Polaroid (bản cũ, giữ lại) ----------
-  scene2: {
-    hint: 'Chạm vào từng tấm ảnh để đọc mặt sau • Vuốt nhẹ để tạo gió ✨',
-    polaroidCaption: 'Merry Christmas',
-    nextAriaLabel: 'Sang thiên hà ảnh 3D',
-    interludes: [
-      'Vài khung hình mùa Đông... anh muốn được ở bên em',
-      'Trời cuối năm se lạnh rồi, mong em có vài buổi tối thật thảnh thơi ✨',
-      'Cảm ơn em vì thời gian qua đã trò chuyện cùng anh 🎄',
-    ],
-  },
-
-  // ---------- Cảnh 2 (mới): 6 Hộp Quà Tự Động Mở ----------
+  // ---------- Cảnh 2: 6 Hộp Quà Tự Động Mở ----------
   scene2Timing: {
     introMs: 1200,
     shakeMs: 380,
@@ -594,88 +504,8 @@ export const content = {
   footer: 'Gửi từ',
   stickerCredit: '',
 
-  // ---------- Dữ liệu giữ lại cho các component cũ (đang ẩn khỏi flow) ----------
   hero: {
     eyebrow: 'Giáng sinh 2026 • Gửi em',
-    brand: 'Giáng sinh 2026',
-    loveBadge: '25/12 • Ấm áp',
-    greeting: 'Giáng sinh an lành,',
-    chainBadge: 'Lời chúc Giáng sinh • 25/12/2026',
-    countdownLabel: 'Còn lại tới đêm Giáng sinh',
-    christmasToday: 'Hôm nay là Giáng sinh! 🎄',
-    scrollHint: 'Cuộn xuống để mở quà',
-  },
-  treeSection: {
-    badge: 'Cây thông điều ước',
-    title: 'Cây thông của em',
-    subtitle: 'Mỗi quả châu giữ một lời chúc. Chạm vào để mở nhé.',
-    unlockedText: 'Tất cả lời chúc đã được mở ✨',
-    lockedText: 'Mở hết các quả châu để xem tiếp nhé',
-  },
-  wishes: [
-    'Cảm ơn em vì thời gian qua đã trò chuyện cùng anh.',
-    'Trời se lạnh rồi, em nhớ giữ ấm nha.',
-    'Cuối năm rồi, hy vọng em có vài buổi tối thật thảnh thơi.',
-    'Anh nói không giỏi, nên viết ra trang web này cho chắc.',
-    'Chúc em một mùa Noel nhẹ nhàng và nhiều niềm vui.',
-    'Cà phê hay trà sữa? Hôm nào em rảnh, anh mời nhé.',
-    'Chỉ là món quà nhỏ thôi, mong em không chê.',
-    'Chúc em một cuối năm thật bình yên 🎄',
-  ],
-  timeline: {
-    badge: 'Góc nhỏ mùa Noel',
-    title: 'Vài khoảnh khắc cuối năm',
-    subtitle: 'Những điều giản dị anh muốn chia sẻ cùng em',
-  },
-  memories: [
-    {
-      title: 'Cà phê hay trà sữa?',
-      date: '12/2026',
-      description: 'Hôm nào em rảnh, anh mời nhé.',
-      image: '/photos/01.jpg',
-      emoji: '☕',
-    },
-    {
-      title: 'Phố lên đèn Noel',
-      date: '12/2026',
-      description: 'Tối Noel phố đông lắm, nhưng đi dạo một vòng cũng vui.',
-      image: '/photos/03.jpg',
-      emoji: '✨',
-    },
-    {
-      title: 'Ghé hiệu sách cuối năm',
-      date: '12/2026',
-      description: 'Cuối năm ghé hiệu sách chọn một cuốn, em có gợi ý không?',
-      image: '/photos/11.jpg',
-      emoji: '📚',
-    },
-    {
-      title: 'Giáng sinh an lành',
-      date: '25/12/2026',
-      description: 'Chúc em một mùa Noel nhẹ nhàng và đủ ấm.',
-      emoji: '🎄',
-    },
-  ] as Memory[],
-  nft: {
-    badge: 'Thẻ kỷ niệm Giáng sinh',
-    name: 'Giáng sinh 2026',
-    image: '/photos/04.jpg',
-    artTitle: 'Mùa đông 2026',
-    artSub: 'Một lời chúc nhỏ gửi em',
-    rarity: 'Phiên bản mùa đông',
-    vibe: 'Nhẹ nhàng',
-    season: 'Mùa đông 2026',
-    claimButton: 'Lưu thẻ kỷ niệm',
-    mintingText: 'Đang lưu…',
-    mintedText: 'Đã lưu thành công',
-    ownedBadge: 'Đã lưu ✓',
-  },
-  wish: {
-    badge: 'Điều ước Giáng sinh',
-    title: 'Điều ước Giáng sinh',
-    subtitle: 'Viết một điều ước cuối năm nhé.',
-    placeholder: 'Em ước…',
-    button: 'Gửi lên trời ✨',
   },
 }
 

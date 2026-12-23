@@ -23,14 +23,4 @@ function contentMeta(): Plugin {
 
 export default defineConfig({
   plugins: [react(), contentMeta()],
-  build: {
-    chunkSizeWarningLimit: 1200,
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          three: ['three', '@react-three/fiber', '@react-three/drei', '@react-three/postprocessing', 'postprocessing'],
-        },
-      },
-    },
-  },
 })
