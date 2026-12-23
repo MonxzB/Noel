@@ -586,12 +586,6 @@ export const content = {
     yesMessage: 'Hẹn em nhé! Nhắn cho anh nha',
     thinkMessage: 'Không sao, lúc nào rảnh thì nhắn anh nhé. Chúc em Giáng sinh vui vẻ 🎄',
     contactButton: 'Nhắn cho anh',
-    /**
-     * Điền email của bạn vào đây (vd: 'vubao@gmail.com') để tự động nhận thông báo
-     * khi bạn ấy bấm "Đồng ý ☕" (dùng FormSubmit miễn phí, không cần backend).
-     * Lưu ý: bấm test "Đồng ý ☕" 1 lần rồi mở hộp thư bấm nút Activate của FormSubmit để kích hoạt.
-     */
-    notifyEmail: 'vbao1511@gmail.com',
   },
 
   /** Nút "Nhắn cho anh" mở link đầu tiên. Các link sau hiện nhỏ bên dưới. */

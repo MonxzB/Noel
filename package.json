@@ -21,7 +21,6 @@
     "canvas-confetti": "^1.9.3",
     "framer-motion": "^11.11.17",
     "lenis": "^1.1.17",
-    "nodemailer": "^11.1.0",
     "postprocessing": "^6.36.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -30,7 +29,6 @@
   "devDependencies": {
     "@types/canvas-confetti": "^1.6.4",
     "@types/node": "^22.9.0",
-    "@types/nodemailer": "^8.0.2",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@types/three": "^0.170.0",

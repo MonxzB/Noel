@@ -1,5 +1,4 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import nodemailer from 'nodemailer'
 
 interface ApiRequest extends IncomingMessage {
   body?: unknown
@@ -23,8 +22,6 @@ function escapeHtml(str: string): string {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
 }
 
 function parseBody(raw: unknown): NotifyPayload {
@@ -46,14 +43,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.status(405).json({ ok: false, error: 'Method not allowed' })
   }
 
-  const user = process.env.GMAIL_USER?.trim()
-  const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, '').trim()
-  const to = process.env.NOTIFY_EMAIL?.trim() || user
+  const botToken = process.env.TELEGRAM_BOT_TOKEN?.trim()
+  const chatId = process.env.TELEGRAM_CHAT_ID?.trim()
 
-  if (!user || !pass || !to) {
+  if (!botToken || !chatId) {
     return res.status(500).json({
       ok: false,
-      error: 'Missing GMAIL_USER / GMAIL_APP_PASSWORD environment variables',
+      error: 'Missing TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID environment variables',
     })
   }
 
@@ -61,73 +57,55 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   const recipientName = String(body.recipientName || 'Người ấy').slice(0, 80)
   const senderName = String(body.senderName || 'Bạn').slice(0, 80)
   const answer = String(body.answer || 'Đồng ý ☕').slice(0, 80)
-  const dodges = Number.isFinite(Number(body.dodges)) ? Math.max(0, Math.floor(Number(body.dodges))) : 0
+  const dodges = Number.isFinite(Number(body.dodges))
+    ? Math.max(0, Math.floor(Number(body.dodges)))
+    : 0
   const answeredAt = String(
     body.answeredAt ||
       new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })
   ).slice(0, 80)
 
+  const message = [
+    `🎄 <b>Tin vui Giáng sinh cho ${escapeHtml(senderName)}!</b>`,
+    ``,
+    `👤 Người nhận: <b>${escapeHtml(recipientName)}</b>`,
+    `💌 Trả lời: <b>${escapeHtml(answer)}</b>`,
+    `😆 Số lần đuổi nút né: <b>${dodges}</b>`,
+    `🕒 Thời gian: ${escapeHtml(answeredAt)}`,
+  ].join('\n')
+
   try {
-    const transporter = nodemailer.createTransport({
-      host: 'smtp.gmail.com',
-      port: 465,
-      secure: true,
-      auth: { user, pass },
+    const tgRes = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: message,
+        parse_mode: 'HTML',
+      }),
     })
 
-    const safeRecipient = escapeHtml(recipientName)
-    const safeSender = escapeHtml(senderName)
-    const safeAnswer = escapeHtml(answer)
-    const safeTime = escapeHtml(answeredAt)
+    const tgData = (await tgRes.json().catch(() => null)) as {
+      ok?: boolean
+      description?: string
+    } | null
 
-    await transporter.sendMail({
-      from: `"Giáng sinh 2026 🎄" <${user}>`,
-      to,
-      subject: `🎄 ${recipientName} đã bấm "${answer}"!`,
-      text: [
-        `Tin vui cho ${senderName}!`,
-        ``,
-        `${recipientName} đã bấm nút: ${answer}`,
-        `Số lần đuổi nút né: ${dodges}`,
-        `Thời gian: ${answeredAt}`,
-      ].join('\n'),
-      html: `
-        <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border-radius: 20px; background: #0e1f45; color: #ffffff; border: 1px solid rgba(255,255,255,0.22);">
-          <h2 style="margin: 0 0 12px; color: #ffd166;">🎄 Tin vui Giáng sinh cho ${safeSender}!</h2>
-          <p style="margin: 0 0 18px; color: #eef3f6; line-height: 1.5;">
-            <strong>${safeRecipient}</strong> vừa xem hết trang web và đã bấm trả lời!
-          </p>
-          <table style="width: 100%; border-collapse: collapse; background: rgba(255,255,255,0.08); border-radius: 12px; overflow: hidden;">
-            <tr>
-              <td style="padding: 10px 14px; color: #9fc6e6; font-size: 13px;">Người nhận</td>
-              <td style="padding: 10px 14px; color: #ffffff; font-weight: 600;">${safeRecipient}</td>
-            </tr>
-            <tr>
-              <td style="padding: 10px 14px; color: #9fc6e6; font-size: 13px;">Trả lời</td>
-              <td style="padding: 10px 14px; color: #ffd166; font-weight: 700;">${safeAnswer}</td>
-            </tr>
-            <tr>
-              <td style="padding: 10px 14px; color: #9fc6e6; font-size: 13px;">Số lần đuổi nút né</td>
-              <td style="padding: 10px 14px; color: #ffffff;">${dodges}</td>
-            </tr>
-            <tr>
-              <td style="padding: 10px 14px; color: #9fc6e6; font-size: 13px;">Thời gian</td>
-              <td style="padding: 10px 14px; color: #ffffff;">${safeTime}</td>
-            </tr>
-          </table>
-        </div>
-      `,
-    })
+    if (!tgRes.ok || !tgData?.ok) {
+      console.error('[api/notify] Telegram error:', tgRes.status, tgData)
+      return res.status(502).json({
+        ok: false,
+        error: 'Failed to send Telegram message',
+        status: tgRes.status,
+        description: tgData?.description ?? null,
+      })
+    }
 
     return res.status(200).json({ ok: true })
   } catch (err) {
-    const e = err as { code?: string; responseCode?: number } | null
-    console.error('[api/notify] sendMail error:', err)
+    console.error('[api/notify] fetch error:', err)
     return res.status(500).json({
       ok: false,
-      error: 'Failed to send email',
-      code: e?.code ?? 'UNKNOWN',
-      responseCode: e?.responseCode ?? null,
+      error: 'Failed to reach Telegram API',
     })
   }
 }

@@ -188,7 +188,7 @@ export default function FinaleOverlay({ open, onClose }: Props) {
       colors: ['#ff8a5b', '#ffd166', '#9fc6e6', '#ffffff'],
     })
 
-    // Silent email notification via Vercel Serverless Function (api/notify.ts + Nodemailer)
+    // Silent Telegram notification via Vercel Serverless Function (api/notify.ts)
     if (!notifiedRef.current) {
       notifiedRef.current = true
       fetch('/api/notify', {
