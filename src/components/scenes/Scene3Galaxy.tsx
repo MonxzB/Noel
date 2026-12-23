@@ -363,11 +363,14 @@ export default function Scene3Galaxy() {
   const [bubble, setBubble] = useState<ActiveBubble | null>(null)
   const [timerReady, setTimerReady] = useState(false)
   const [finaleOpen, setFinaleOpen] = useState(false)
+  const [autoSequence, setAutoSequence] = useState<'idle' | 'flying' | 'clicking'>('idle')
   const [rainTrigger, setRainTrigger] = useState(0)
 
   const tappedSlotsRef = useRef<Set<number>>(new Set())
   const bubbleTimerRef = useRef<number | null>(null)
   const bounceTimerRef = useRef<number | null>(null)
+  const autoClickTimerRef = useRef<number | null>(null)
+  const autoOpenTimerRef = useRef<number | null>(null)
   const lastBgTapRef = useRef<{ time: number; x: number; y: number }>({ time: 0, x: 0, y: 0 })
 
   const [compact, setCompact] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < 640 : false))
@@ -381,11 +384,11 @@ export default function Scene3Galaxy() {
   bubbleActiveRef.current = bubble !== null
   const autoOpenedRef = useRef(false)
 
-  // Show "Một điều nữa 💌" pill after ~9s (or >= 3 taps), and auto-open the Finale modal after ~16s
+  // Show "Một điều nữa 💌" pill after ~5s (or >= 3 taps), then fly it to center & auto-click at 10s
   useEffect(() => {
-    const pillTimer = window.setTimeout(() => setTimerReady(true), 9000)
+    const pillTimer = window.setTimeout(() => setTimerReady(true), 5000)
 
-    const targetMs = content.scene3.autoOpenFinaleMs ?? 16000
+    const targetMs = content.scene3.autoOpenFinaleMs ?? 10000
     let elapsed = 0
     const step = 250
     const interval = window.setInterval(() => {
@@ -394,17 +397,40 @@ export default function Scene3Galaxy() {
       if (elapsed >= targetMs && !bubbleActiveRef.current) {
         autoOpenedRef.current = true
         setTimerReady(true)
-        setFinaleOpen(true)
         window.clearInterval(interval)
+
+        if (reduceMotion) {
+          setFinaleOpen(true)
+          return
+        }
+
+        setAutoSequence('flying')
+        autoClickTimerRef.current = window.setTimeout(() => {
+          setAutoSequence('clicking')
+          autoOpenTimerRef.current = window.setTimeout(() => {
+            setAutoSequence('idle')
+            setFinaleOpen(true)
+          }, 680)
+        }, 900)
       }
     }, step)
 
     return () => {
       window.clearTimeout(pillTimer)
       window.clearInterval(interval)
+      if (autoClickTimerRef.current) window.clearTimeout(autoClickTimerRef.current)
+      if (autoOpenTimerRef.current) window.clearTimeout(autoOpenTimerRef.current)
     }
+  }, [reduceMotion])
+
+  const openFinaleNow = useCallback(() => {
+    autoOpenedRef.current = true
+    if (autoClickTimerRef.current) window.clearTimeout(autoClickTimerRef.current)
+    if (autoOpenTimerRef.current) window.clearTimeout(autoOpenTimerRef.current)
+    setAutoSequence('idle')
+    setFinaleOpen(true)
   }, [])
-  const showFinaleTrigger = timerReady || tapCount >= 3
+  const showFinaleTrigger = timerReady || tapCount >= 3 || autoSequence !== 'idle'
 
   useEffect(() => {
     return () => {
@@ -1108,33 +1134,94 @@ export default function Scene3Galaxy() {
         )}
       </AnimatePresence>
 
-      {/* Finale Trigger Pill ("Một điều nữa 💌" glass button) + Noto Credit */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(max(0.65rem,var(--safe-bottom))+6px)] z-40 flex flex-col items-center gap-2 px-4">
-        <AnimatePresence>
-          {showFinaleTrigger && !finaleOpen && (
-            <motion.button
-              type="button"
-              onClick={() => setFinaleOpen(true)}
-              className="btn-ghost pointer-events-auto min-h-[48px] px-6 font-body text-sm font-semibold text-white sm:text-base"
-              style={{
-                background: 'var(--glass-dark)',
-                boxShadow: 'var(--shadow-soft), 0 0 22px rgba(207, 230, 255, 0.35)',
-              }}
-              initial={{ opacity: 0, y: 18, scale: 0.92 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 12 }}
-              transition={{ duration: 0.55 }}
-            >
-              {content.finale.triggerButton}
-            </motion.button>
-          )}
-        </AnimatePresence>
-        {content.stickerCredit && (
+      {/* Finale Trigger Pill ("Một điều nữa 💌" — flies to center and auto-clicks to open form) + Noto Credit */}
+      <AnimatePresence>
+        {showFinaleTrigger && !finaleOpen && (
+          <motion.div
+            className="pointer-events-none fixed inset-x-0 z-[70] flex justify-center px-4"
+            initial={{ bottom: 'calc(max(0.65rem, var(--safe-bottom)) + 24px)', opacity: 0 }}
+            animate={
+              autoSequence === 'idle'
+                ? {
+                    bottom: 'calc(max(0.65rem, var(--safe-bottom)) + 24px)',
+                    opacity: 1,
+                  }
+                : {
+                    bottom: '50%',
+                    y: '50%',
+                    opacity: 1,
+                  }
+            }
+            exit={{ opacity: 0, scale: 0.92 }}
+            transition={{
+              duration: autoSequence === 'idle' ? 0.55 : 0.85,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+          >
+            <div className="relative inline-flex items-center justify-center">
+              {/* Auto-click expanding ripple ring */}
+              {autoSequence === 'clicking' && (
+                <motion.span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-pill border-2 border-gold"
+                  initial={{ scale: 0.95, opacity: 0.95 }}
+                  animate={{ scale: 1.55, opacity: 0 }}
+                  transition={{ duration: 0.58, ease: 'easeOut' }}
+                />
+              )}
+
+              <motion.button
+                type="button"
+                onClick={openFinaleNow}
+                className="btn-ghost pointer-events-auto relative min-h-[48px] px-6 font-body text-sm font-semibold text-white sm:text-base"
+                style={{
+                  background: 'var(--glass-dark)',
+                  boxShadow:
+                    autoSequence === 'idle'
+                      ? 'var(--shadow-soft), 0 0 22px rgba(207, 230, 255, 0.35)'
+                      : 'var(--shadow-soft), 0 0 36px rgba(255, 209, 102, 0.55)',
+                  borderColor:
+                    autoSequence === 'idle' ? undefined : 'rgba(255, 209, 102, 0.78)',
+                }}
+                animate={
+                  autoSequence === 'clicking'
+                    ? { scale: [1.14, 0.88, 1.06], y: [0, 2, 0] }
+                    : autoSequence === 'flying'
+                      ? { scale: 1.14, y: 0 }
+                      : { scale: 1, y: 0 }
+                }
+                transition={{
+                  duration: autoSequence === 'clicking' ? 0.48 : 0.85,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+              >
+                {content.finale.triggerButton}
+              </motion.button>
+
+              {/* Simulated tap indicator during auto-click */}
+              {autoSequence === 'clicking' && (
+                <motion.span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-3 -right-2 text-2xl drop-shadow-md"
+                  initial={{ opacity: 0, scale: 1.3, x: 10, y: 10 }}
+                  animate={{ opacity: [0, 1, 1, 0], scale: [1.2, 0.88, 0.95, 0.85], x: 0, y: 0 }}
+                  transition={{ duration: 0.62, ease: 'easeOut' }}
+                >
+                  👆
+                </motion.span>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {content.stickerCredit && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(max(0.65rem,var(--safe-bottom))+4px)] z-40 flex justify-center px-4">
           <p className="text-center text-[10px] text-textSoft drop-shadow-sm">
             {content.stickerCredit}
           </p>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Finale Overlay Modal */}
       <FinaleOverlay open={finaleOpen} onClose={() => setFinaleOpen(false)} />

@@ -91,7 +91,7 @@ export const content = {
   // ---------- Cổng mở đầu ----------
   gate: {
     line: 'Có một món quà đang chờ',
-    hint: 'Em nhấn zô để mở nhé ✨',
+    hint: 'Em nhấn zô để mở nhé 👆',
     button: 'Nhận quà 🎁',
   },
 
@@ -569,8 +569,8 @@ export const content = {
       paradeIntervalMs: [10000, 15000] as [number, number],
       balloonIntervalMs: [23000, 27000] as [number, number],
     },
-    /** Tự động mở modal "Một điều nữa" sau khoảng thời gian này (ms) ở Cảnh 3. */
-    autoOpenFinaleMs: 16000,
+    /** Tự động cho nút "Một điều nữa" bay ra giữa màn hình sau khoảng thời gian này (ms) ở Cảnh 3. */
+    autoOpenFinaleMs: 10000,
   },
 
   // ---------- Finale Overlay ----------
@@ -587,8 +587,8 @@ export const content = {
 
   /** Nút "Nhắn cho anh" mở link đầu tiên. Các link sau hiện nhỏ bên dưới. */
   contacts: [
-    { label: 'Zalo', url: 'https://zalo.me/0900000000' },
     { label: 'Messenger', url: 'https://m.me/your.username' },
+    { label: 'Zalo', url: 'https://zalo.me/0900000000' },
   ] as ContactLink[],
 
   footer: 'Gửi từ',
