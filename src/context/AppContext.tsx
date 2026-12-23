@@ -2,7 +2,6 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { content } from '../content'
 import { detectTier, type Tier } from '../lib/device'
 import { load, save } from '../lib/storage'
-import { createYouTubeAudio, type YouTubeAudioController } from '../lib/youtubeAudio'
 
 interface AppState {
   entered: boolean
@@ -46,67 +45,37 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [snowBoost, setSnowBoost] = useState(1)
   const [tier, setTier] = useState<Tier>(() => detectTier())
 
-  // ---------- music (YouTube IFrame Player or local MP3; old synthesized music box removed) ----------
+  // ---------- music (local MP3 via HTML5 Audio) ----------
   const [musicOn, setMusicOn] = useState(false)
-  const ytRef = useRef<YouTubeAudioController | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
-  const modeRef = useRef<'none' | 'youtube' | 'file'>('none')
   const wantRef = useRef(false)
 
   const playLocalFile = useCallback(() => {
     const a = audioRef.current
     if (!a || a.error) {
-      modeRef.current = 'none'
       setMusicOn(false)
       return
     }
     const p = a.play()
     if (p && typeof p.then === 'function') {
       p.then(() => {
-        modeRef.current = 'file'
         setMusicOn(true)
       }).catch(() => {
-        modeRef.current = 'none'
         setMusicOn(false)
       })
     } else {
-      modeRef.current = 'file'
       setMusicOn(true)
     }
   }, [])
 
   useEffect(() => {
-    const ytId = content.music.youtubeId?.trim()
-
-    if (ytId) {
-      ytRef.current = createYouTubeAudio(ytId, content.music.volume, {
-        onPlaying: () => {
-          audioRef.current?.pause()
-          modeRef.current = 'youtube'
-          setMusicOn(true)
-        },
-        onError: () => {
-          if (wantRef.current && modeRef.current !== 'file') {
-            playLocalFile()
-          } else {
-            setMusicOn(false)
-          }
-        },
-      })
-      return () => {
-        ytRef.current?.destroy()
-        ytRef.current = null
-      }
-    }
-
-    // Only prepare local MP3 element when youtubeId is empty
     const a = new Audio()
     a.loop = true
-    a.preload = 'none'
+    a.preload = 'auto'
     a.volume = content.music.volume
     a.src = content.music.src
     a.addEventListener('error', () => {
-      /* no local mp3 file present */
+      setMusicOn(false)
     })
     audioRef.current = a
 
@@ -115,23 +84,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       a.src = ''
       audioRef.current = null
     }
-  }, [playLocalFile])
+  }, [])
 
   /** Must run inside a user gesture (click/tap). */
   const startMusic = useCallback(() => {
     wantRef.current = true
-    const yt = ytRef.current
-    if (yt && !yt.hasFailed()) {
-      modeRef.current = 'youtube'
-      setMusicOn(true)
-      yt.play()
-      return
-    }
     playLocalFile()
   }, [playLocalFile])
 
   const stopMusic = useCallback(() => {
-    ytRef.current?.pause()
     audioRef.current?.pause()
     setMusicOn(false)
   }, [])
@@ -149,11 +110,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const h = () => {
       if (document.hidden) {
-        ytRef.current?.pause()
         audioRef.current?.pause()
       } else if (wantRef.current) {
-        if (modeRef.current === 'youtube') ytRef.current?.play()
-        else if (modeRef.current === 'file') audioRef.current?.play().catch(() => {})
+        audioRef.current?.play().catch(() => {})
       }
     }
     document.addEventListener('visibilitychange', h)

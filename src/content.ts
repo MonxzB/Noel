@@ -64,11 +64,8 @@ export const content = {
 
   // ---------- Nhạc nền ----------
   music: {
-    /** Link hoặc ID video YouTube/YouTube Music (để trống '' nếu muốn phát file local bên dưới). */
-    youtubeId: 's2eFSQUJ1-M',
     src: '/audio/christmas.mp3',
     volume: 0.22,
-    fallbackMusicBox: false,
   },
 
   // ---------- Intro: Máy tính tự bấm ("Glass & Ice") ----------
@@ -111,12 +108,12 @@ export const content = {
   // ---------- Danh sách 12 ảnh dùng chung cho cả 3 cảnh (tỷ lệ 4:5, đã tối ưu <200KB/ảnh) ----------
   photos: [
     {
-      src: '/photos/01.jpg',
+      src: '/images/gift1.webp',
       title: 'Một ly cà phê',
       caption: 'Cà phê hay trà sữa? Hôm nào em rảnh, anh mời nhé.',
     },
     {
-      src: '/photos/02.jpg',
+      src: '/images/gift2.webp',
       title: 'Quán đèn vàng',
       caption: 'Quán này lên đèn Noel đẹp lắm, hôm nào ghé thử không em?',
     },
@@ -206,18 +203,18 @@ export const content = {
 
   // ---------- Cảnh 2 (mới): 6 Hộp Quà Tự Động Mở ----------
   scene2Timing: {
-    introMs: 2000,
-    shakeMs: 450,
-    lidMs: 450,
-    riseMs: 650,
-    holdBaseMs: 1800,
-    holdPerCharMs: 55,
-    holdMinMs: 3500,
-    holdMaxMs: 7500,
-    giftHoldMs: 4500,
-    returnMs: 450,
-    gapMs: 350,
-    outroMs: 4000,
+    introMs: 1200,
+    shakeMs: 380,
+    lidMs: 380,
+    riseMs: 520,
+    holdBaseMs: 1100,
+    holdPerCharMs: 32,
+    holdMinMs: 2200,
+    holdMaxMs: 4500,
+    giftHoldMs: 2800,
+    returnMs: 380,
+    gapMs: 250,
+    outroMs: 2800,
   },
 
   scene2Boxes: {
@@ -238,24 +235,24 @@ export const content = {
       {
         kind: 'gift' as const,
         label: 'Một chút ấm áp',
-        image: '/photos/01.jpg',
-        text: 'Cà phê hay trà sữa? Hôm nào em rảnh, anh mời nhé ☕',
+        image: '/images/gift1.webp',
+        text: 'Gắn con gấu này lên túi em là quá đã luôn ấy!! 🐻✨',
       },
       {
         kind: 'wish' as const,
         label: 'Mùa đông nhẹ nhàng',
-        text: 'Trời se lạnh rồi, em nhớ mặc ấm và ngủ đủ giấc nha.',
+        text: 'Mỗi lần nói chuyện với em, anh thấy ngày của mình nhẹ đi một chút. Cảm ơn em vì điều đó.',
       },
       {
         kind: 'gift' as const,
         label: 'Kỷ niệm nho nhỏ',
-        image: '/ghibli/03.webp',
-        text: 'Một tấm hình hoàng hôn anh thích nhất trong bộ tranh của em ✨',
+        image: '/images/gift2.webp',
+        text: 'Cái vòng tay này trông cinhh em ha!!✨',
       },
       {
         kind: 'wish' as const,
         label: 'Điều anh muốn nói',
-        text: 'Anh không giỏi nói lời hoa mỹ, nên gói gọn vài điều chân thành vào từng hộp quà nhỏ này.',
+        text: 'Anh chúc em những điều tốt đẹp nhất, và nếu được, anh muốn là một phần nhỏ trong những điều đó.',
       },
       {
         kind: 'wish' as const,
